@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.2 - 2026-12-04
+
+- **Relative Steak Pi package paths now resolve.** When Pi's `settings.json` lists the Steak Pi
+  package as a path relative to the Pi agent directory (for example
+  `../../.local/share/steak-pi/releases/.../package`), the `steak-pi` arm now resolves it against
+  that agent directory instead of failing with `steak-pi-package-missing`. One new test.
+
 ## 0.8.1 - 2026-11-26
 
 - **Privacy hardening.** Every child process started by a bench, a review, a local model server or a

@@ -43,6 +43,11 @@ class SteakPiPackage(unittest.TestCase):
         self.settings([installed])
         self.assertEqual(steak_pi.resolve_package({"steak_pi_package": "", "pi_agent_dir": self.agent}), installed)
 
+    def test_relative_settings_path_resolves_against_the_agent_dir(self):
+        installed = make_pkg(os.path.join(self.tmp.name, "share", "steak-pi", "package"))
+        self.settings([os.path.relpath(installed, self.agent), "npm:some-other-pkg"])
+        self.assertEqual(steak_pi.resolve_package({"steak_pi_package": "", "pi_agent_dir": self.agent}), installed)
+
     def test_nothing_usable_is_a_named_error(self):
         self.settings([make_pkg(os.path.join(self.tmp.name, "other"), name="not-steak")])  # not Steak Pi: never picked up
         with self.assertRaises(PBError) as caught:

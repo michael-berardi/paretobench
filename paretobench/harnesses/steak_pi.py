@@ -36,13 +36,19 @@ def _is_steak_pi(pkg):
 
 def _installed_package(ex):
     """The Steak Pi package the operator's own Pi loads (settings.json `packages` in the Pi agent dir), or ""."""
+    agent_dir = ex.get("pi_agent_dir") or os.path.expanduser("~/.pi/agent")
     try:
-        with open(os.path.join(ex.get("pi_agent_dir") or os.path.expanduser("~/.pi/agent"), "settings.json")) as f:
+        with open(os.path.join(agent_dir, "settings.json")) as f:
             entries = json.load(f).get("packages") or []
     except (OSError, ValueError, AttributeError):
         return ""
     for entry in entries if isinstance(entries, list) else []:
-        if isinstance(entry, str) and os.path.isabs(entry) and _is_steak_pi(entry):
+        if not isinstance(entry, str) or not entry:
+            continue
+        # Pi resolves a relative package path against its agent dir (e.g. "../../.local/share/steak-pi/...").
+        if entry.startswith(("./", "../")) or (not os.path.isabs(entry) and os.sep in entry and ":" not in entry):
+            entry = os.path.normpath(os.path.join(agent_dir, os.path.expanduser(entry)))
+        if os.path.isabs(entry) and _is_steak_pi(entry):
             return entry
     return ""
 
