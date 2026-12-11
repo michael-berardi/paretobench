@@ -20,10 +20,10 @@ from paretobench import __version__, cli, config as C, updates as U
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
-NOTICE = "paretobench 0.9.0 available"
+NOTICE = "paretobench 0.99.0 available"
 
 
-def release(tag="v0.9.0", body="## 0.9.0\nFirst note.\n\n- Second note", prerelease=False, draft=False,
+def release(tag="v0.99.0", body="## 0.99.0\nFirst note.\n\n- Second note", prerelease=False, draft=False,
             base="https://example.test/"):
     return {"tag_name": tag, "prerelease": prerelease, "draft": draft, "body": body,
             "assets": [{"name": n, "browser_download_url": base + n} for n in (U.BUNDLE, U.SUMS)]}
@@ -73,7 +73,7 @@ class Isolated(unittest.TestCase):
 
     def seed(self, **values):
         cache = U.read_cache(self.cache)
-        cache.update(checked_at=time.time(), latest_version="0.9.0", last_error="")
+        cache.update(checked_at=time.time(), latest_version="0.99.0", last_error="")
         cache.update(values)
         U.write_cache(cache, self.cache)
 
@@ -97,7 +97,7 @@ class TestVersions(unittest.TestCase):
         self.assertTrue(U.is_newer("0.10.0", "0.9.0"))
         self.assertFalse(U.is_newer("0.8.0", "0.8.0"))
         self.assertFalse(U.is_newer("0.7.9", "0.8.0"))
-        for garbage in ("garbage", "", None, "0.9", "0.9.0-rc.1", "0.9.0.1", "latest"):
+        for garbage in ("garbage", "", None, "0.9", "0.99.0-rc.1", "0.99.0.1", "latest"):
             self.assertFalse(U.is_newer(garbage, "0.8.0"), garbage)
 
     def test_only_stable_releases_count(self):
@@ -111,7 +111,7 @@ class TestCheck(Isolated):
     def test_one_anonymous_get_per_day(self):
         seen = []
         cache, rel = U.check(fetch=fake_fetch(release(), seen), env=self.env, path=self.cache)
-        self.assertEqual(cache["latest_version"], "0.9.0")
+        self.assertEqual(cache["latest_version"], "0.99.0")
         self.assertIsNotNone(rel)
         U.check(fetch=fake_fetch(release(), seen), env=self.env, path=self.cache)
         self.assertEqual(len(seen), 1)
@@ -169,7 +169,7 @@ class TestCheck(Isolated):
     def test_failed_check_keeps_the_last_known_release(self):
         U.check(fetch=fake_fetch(release()), env=self.env, path=self.cache)
         U.check(force=True, fetch=fake_fetch(TimeoutError()), env=self.env, path=self.cache)
-        self.assertEqual(U.read_cache(self.cache)["latest_version"], "0.9.0")
+        self.assertEqual(U.read_cache(self.cache)["latest_version"], "0.99.0")
 
     def test_state_is_one_private_cache_file_and_one_settings_file(self):
         U.check(fetch=fake_fetch(release()), env=self.env, path=self.cache)
@@ -193,7 +193,7 @@ class TestNotice(Isolated):
         shown, lines = self.notice()
         self.assertTrue(shown)
         self.assertEqual(lines, [
-            f"paretobench 0.9.0 available (you have {__version__}) · run: paretobench update",
+            f"paretobench 0.99.0 available (you have {__version__}) · run: paretobench update",
             "turn on automatic updates: paretobench update --auto on · skip: paretobench update --skip"])
         self.assertEqual(self.notice(), (False, []))
         self.seed(notified_at=time.time() - U.CHECK_INTERVAL - 1)
@@ -202,7 +202,7 @@ class TestNotice(Isolated):
         self.assertTrue(self.notice()[0])
 
     def test_skipped_version_is_quiet_until_a_newer_one(self):
-        self.seed(skipped_version="0.9.0")
+        self.seed(skipped_version="0.99.0")
         self.assertEqual(self.notice(), (False, []))
         self.seed(latest_version="0.9.1")
         self.assertTrue(self.notice()[0])
@@ -212,17 +212,17 @@ class TestNotice(Isolated):
         self.assertEqual(self.notice(), (False, []))
 
     def test_hint_names_the_right_command(self):
-        spec = "git+https://github.com/" + U.REPO_SLUG + "@v0.9.0"
-        self.assertEqual(U.upgrade_hint("uv", "0.9.0"), "uv tool install --force " + spec)
-        self.assertEqual(U.upgrade_hint("pipx", "0.9.0"), "pipx install --force " + spec)
-        self.assertEqual(U.upgrade_hint("pip", "0.9.0"), "paretobench update")
-        self.assertEqual(U.manager_command("pip", "0.9.0"),
+        spec = "git+https://github.com/" + U.REPO_SLUG + "@v0.99.0"
+        self.assertEqual(U.upgrade_hint("uv", "0.99.0"), "uv tool install --force " + spec)
+        self.assertEqual(U.upgrade_hint("pipx", "0.99.0"), "pipx install --force " + spec)
+        self.assertEqual(U.upgrade_hint("pip", "0.99.0"), "paretobench update")
+        self.assertEqual(U.manager_command("pip", "0.99.0"),
                          [sys.executable, "-m", "pip", "install", "--upgrade", spec])
-        self.assertEqual(U.upgrade_hint("source", "0.9.0"), "git pull")
-        self.assertEqual(U.upgrade_hint("installer", "0.9.0"), "paretobench update")
+        self.assertEqual(U.upgrade_hint("source", "0.99.0"), "git pull")
+        self.assertEqual(U.upgrade_hint("installer", "0.99.0"), "paretobench update")
         # PyPI's "paretobench" is another project: no command may name the bare package.
         for kind in U.MANAGERS:
-            self.assertFalse(U.manager_command(kind, "0.9.0")[-1] == "paretobench", kind)
+            self.assertFalse(U.manager_command(kind, "0.99.0")[-1] == "paretobench", kind)
 
     def test_silent_off_terminal_in_ci_agents_and_when_opted_out(self):
         s = U.read_settings(self.settings)
@@ -296,7 +296,7 @@ class TestUpdateCommand(Isolated):
         rc, out, _ = self.update(args(check=True), fetch=fake_fetch(release("v" + __version__)))
         self.assertEqual((rc, out), (0, f"paretobench {__version__} is current\n"))
         rc, out, _ = self.update(args(check=True), fetch=fake_fetch(release()))
-        self.assertEqual((rc, out), (10, f"paretobench 0.9.0 available (you have {__version__})\n"))
+        self.assertEqual((rc, out), (10, f"paretobench 0.99.0 available (you have {__version__})\n"))
         rc, _, err = self.update(args(check=True), fetch=fake_fetch(urllib.error.HTTPError("u", 404, "", {}, None)))
         self.assertEqual(rc, 1)
         self.assertIn("HTTP 404", err)
@@ -304,8 +304,8 @@ class TestUpdateCommand(Isolated):
     def test_skip_uses_the_known_release(self):
         self.seed()
         rc, out, _ = self.update(args(skip=True), fetch=no_fetch)
-        self.assertEqual((rc, U.read_cache(self.cache)["skipped_version"]), (0, "0.9.0"))
-        self.assertIn("skipped 0.9.0", out)
+        self.assertEqual((rc, U.read_cache(self.cache)["skipped_version"]), (0, "0.99.0"))
+        self.assertIn("skipped 0.99.0", out)
         os.unlink(self.cache)
         rc, out, _ = self.update(args(skip=True), fetch=fake_fetch(release("v" + __version__)))
         self.assertEqual(rc, 0)
@@ -340,8 +340,8 @@ class TestUpdateCommand(Isolated):
         kw = dict(fetch=fake_fetch(release()), install_kind=("installer", self.d),
                   installer=lambda *a: installs.append(a[2]), stdin=TTY(), stderr=TTY())
         rc, out, _ = self.update(args(), ask=ask_with(["", "n"]), **kw)
-        self.assertEqual((rc, installs, len(questions)), (0, ["0.9.0"], 2))
-        self.assertIn(f"paretobench {__version__} → 0.9.0\n  First note.\n  Second note\n", out)
+        self.assertEqual((rc, installs, len(questions)), (0, ["0.99.0"], 2))
+        self.assertIn(f"paretobench {__version__} → 0.99.0\n  First note.\n  Second note\n", out)
         self.assertEqual(U.read_settings(self.settings)["auto_install"], False)
         self.update(args(), ask=ask_with([""]), **kw)  # never asked about auto again after "n"
         self.assertEqual(len(questions), 3)
@@ -353,7 +353,7 @@ class TestUpdateCommand(Isolated):
         installs = []
         rc, _, _ = self.update(args(), fetch=fake_fetch(release()), install_kind=("installer", self.d),
                                installer=lambda *a: installs.append(a[2]), ask=no_fetch)
-        self.assertEqual((rc, installs), (0, ["0.9.0"]))
+        self.assertEqual((rc, installs), (0, ["0.99.0"]))
         self.assertFalse(U.read_settings(self.settings)["auto_asked"])
 
     def test_package_manager_install_runs_its_own_pinned_command(self):
@@ -363,7 +363,7 @@ class TestUpdateCommand(Isolated):
                                  installer=no_fetch)
         self.assertEqual(rc, 0)
         self.assertEqual(calls, [["uv", "tool", "install", "--force",
-                                  "git+https://github.com/" + U.REPO_SLUG + "@v0.9.0"]])
+                                  "git+https://github.com/" + U.REPO_SLUG + "@v0.99.0"]])
         failing = lambda cmd, **kw: SimpleNamespace(returncode=2, stdout="", stderr="")
         rc, _, err = self.update(args(), fetch=fake_fetch(release()), install_kind=("pipx", ""), runner=failing)
         self.assertEqual(rc, 1)
@@ -387,7 +387,7 @@ class TestAutoInstall(Isolated):
         shown, lines = self.notice(spawn=spawn)
         self.assertEqual(shown, "auto")
         spawn.assert_called_once_with()
-        self.assertEqual(lines, ["paretobench 0.9.0 is installing in the background; it applies on the next start."])
+        self.assertEqual(lines, ["paretobench 0.99.0 is installing in the background; it applies on the next start."])
         self.assertEqual(self.notice(spawn=spawn), (False, []))
         self.assertEqual(spawn.call_count, 1)
 
@@ -423,7 +423,7 @@ class TestAutoInstall(Isolated):
         self.assertIn(f"{__version__} is unchanged", err)
         cache = U.read_cache(self.cache)
         self.assertEqual((cache["auto_failed_version"], cache["auto_error"]),
-                         ("0.9.0", "checksum-mismatch: SHA-256 mismatch"))
+                         ("0.99.0", "checksum-mismatch: SHA-256 mismatch"))
         spawn = mock.Mock()
         shown, lines = self.notice(spawn=spawn)
         self.assertTrue(shown is True)
@@ -479,7 +479,7 @@ class TestInstallSafety(Isolated):
         with open(os.path.join(self.app, "paretobench", "__init__.py"), "w") as f:
             f.write('__version__ = "0.8.0"\n')
 
-    def install(self, version="0.9.0", archive=None, sums=None):
+    def install(self, version="0.99.0", archive=None, sums=None):
         if archive is None:
             archive, sums = make_bundle(self.d, version)
         files = {"https://example.test/" + U.BUNDLE: archive, "https://example.test/" + U.SUMS: sums}
@@ -501,20 +501,20 @@ class TestInstallSafety(Isolated):
         self.assert_untouched()
 
     def test_checksum_mismatch_refuses(self):
-        archive, sums = make_bundle(self.d, "0.9.0")
+        archive, sums = make_bundle(self.d, "0.99.0")
         with open(sums, "w") as f:
             f.write("0" * 64 + "  paretobench.tar.gz\n")
         self.refused("checksum-mismatch", archive=archive, sums=sums)
 
     def test_missing_checksum_refuses(self):
-        archive, sums = make_bundle(self.d, "0.9.0")
+        archive, sums = make_bundle(self.d, "0.99.0")
         with open(sums, "w") as f:
             f.write("0" * 64 + "  install.sh\n")
         self.refused("checksum-missing", archive=archive, sums=sums)
 
     def test_wrong_version_and_unsafe_archive_refuse(self):
         archive, sums = make_bundle(self.d, "0.9.1")
-        self.refused("release-invalid", version="0.9.0", archive=archive, sums=sums)
+        self.refused("release-invalid", version="0.99.0", archive=archive, sums=sums)
         archive, sums = make_bundle(os.path.join(self.d), "0.9.2", extra="../escape.json")
         self.refused("unsafe-release-archive", version="0.9.2", archive=archive, sums=sums)
         self.assertFalse(os.path.exists(os.path.join(self.home, "escape.json")))
@@ -527,20 +527,20 @@ class TestInstallSafety(Isolated):
             self.assertEqual(cm.exception.name, "asset-url-invalid")
 
     def test_one_rollback_kept_and_restored(self):
-        self.install("0.9.0")
+        self.install("0.99.0")
         self.assertEqual((U._bundle_version(self.app), U._bundle_version(self.app + ".previous")),
-                         ("0.9.0", "0.8.0"))
+                         ("0.99.0", "0.8.0"))
         self.install("0.9.1")
-        self.assertEqual(U._bundle_version(self.app + ".previous"), "0.9.0")
+        self.assertEqual(U._bundle_version(self.app + ".previous"), "0.99.0")
         self.assertEqual(sorted(os.listdir(self.home)), ["app", "app.previous"])
-        self.assertEqual(U.rollback_install(self.app), "0.9.0")
+        self.assertEqual(U.rollback_install(self.app), "0.99.0")
         self.assertEqual(sorted(os.listdir(self.home)), ["app"])
         with self.assertRaises(C.PBError) as cm:
             U.rollback_install(self.app)
         self.assertEqual(cm.exception.name, "no-rollback")
 
     def test_rollback_command_restores_the_previous_release(self):
-        self.install("0.9.0")
+        self.install("0.99.0")
         rc, out, _ = self.update(args(rollback=True), install_kind=("installer", self.app))
         self.assertEqual((rc, out), (0, "rolled back to paretobench 0.8.0\n"))
         rc, _, err = self.update(args(rollback=True), install_kind=("pip", ""))
@@ -593,7 +593,7 @@ class TestLoopbackEndToEnd(Isolated):
     def test_check_and_install_over_http(self):
         folder = os.path.join(self.d, "web")
         os.mkdir(folder)
-        archive, sums = make_bundle(self.d, "0.9.0")
+        archive, sums = make_bundle(self.d, "0.99.0")
         os.replace(archive, os.path.join(folder, U.BUNDLE))
         os.replace(sums, os.path.join(folder, U.SUMS))
 
@@ -619,7 +619,7 @@ class TestLoopbackEndToEnd(Isolated):
         os.makedirs(app)
         rc, out, err = self.update(args(), env=env, install_kind=("installer", app))
         self.assertEqual(rc, 0, err)
-        self.assertEqual(U._bundle_version(app), "0.9.0")
+        self.assertEqual(U._bundle_version(app), "0.99.0")
         self.assertEqual(sorted(os.listdir(os.path.dirname(app))), ["app", "app.previous"])
 
 

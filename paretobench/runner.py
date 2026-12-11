@@ -114,7 +114,10 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
     key_vals = []
     for e in entries:
         e["key_env"] = e["key_val"] = None
-        if getattr(e["adapter"], "needs_key", False) and not C.is_subscription(e["mcfg"]):
+        nk = getattr(e["adapter"], "needs_key", False)
+        if callable(nk):  # an adapter that only sometimes needs the key (gauss: only with --api-key-env)
+            nk = nk(e["mcfg"])
+        if nk and not C.is_subscription(e["mcfg"]):
             ks = e["mcfg"]["key"]
             e["key_env"] = ks["env"]
             e["key_val"] = C.load_auth_key(ex["pi_agent_dir"], ks["auth"])

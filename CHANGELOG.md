@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0 - 2026-12-11
+
+- **New `gauss` harness adapter.** Runs Gauss (`gauss-harness`) with `--bare`, `--mode json` and `--no-session`, parses its
+  pi-json event stream like Pi, and takes its model arguments from a `gauss` list in the models file. Set `PB_GAUSS_BIN`
+  or put `gauss` on PATH. Adapters that only sometimes need the model's key (Gauss, when the args carry `--api-key-env`)
+  can now declare `needs_key` as a function. Tests added.
+- **Fresh published runs (2026-12-11)** on Claude Sonnet 5.5, Claude Haiku 5.5 and DeepSeek V4.1 Flash with Claude Code
+  2.1.345, Gauss 0.4.2, Steak Pi 0.50.2, Steak DSH 0.22.0, Pi 1.0.4 and DeepSeek Harness 0.2.2-rc.1. README and
+  `docs/RESULTS.md` now lead with them; the 2026-11-14 run is kept as an archive.
+- **Removed runs on a retired model.** `2026-11-11-steak-dsh-launch` and `2026-11-11-model-steak-pi` (both include Qwen 4
+  Max, which is no longer served) are deleted from the repository; no result is published for a retired model.
+
 ## 0.8.2 - 2026-12-04
 
 - **Relative Steak Pi package paths now resolve.** When Pi's `settings.json` lists the Steak Pi

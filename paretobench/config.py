@@ -11,7 +11,7 @@ import math
 import os
 import shutil
 
-HARNESS_NAMES = ("pi", "steak-pi", "claude-code", "dsh", "steak-dsh", "steak-pi-lean", "steak-dsh-long", "codex")
+HARNESS_NAMES = ("pi", "steak-pi", "claude-code", "dsh", "steak-dsh", "steak-pi-lean", "steak-dsh-long", "codex", "gauss")
 LEGACY_TASK_SET = "legacy-steak-dsh-bench"
 TOKEN_KEYS = ("i", "cr", "cw", "o")
 # Used when every rate for a model is 0 (flat plan): weighted tokens instead of dollars.
@@ -246,6 +246,9 @@ def validate_models(models):
                 k = m.get("key")
                 _need(isinstance(k, dict) and isinstance(k.get("auth"), str) and isinstance(k.get("env"), str),
                       "models-config-invalid", f"{w}: harness '{h}' needs key.auth and key.env")
+            elif h == "gauss":
+                _need(isinstance(m.get("gauss"), list) and all(isinstance(a, str) for a in m["gauss"]),
+                      "models-config-invalid", f"{w}: harness 'gauss' needs a 'gauss' list of model args")
             elif h == "claude-code":
                 _need(isinstance(m.get("claude"), list) and all(isinstance(a, str) for a in m["claude"]),
                       "models-config-invalid", f"{w}: harness 'claude-code' needs a 'claude' list of model args")
@@ -319,6 +322,7 @@ def resolve_executables():
         "dsh_bin": os.path.expanduser(os.environ.get("PB_DSH_BIN") or shutil.which("dsh") or ""),
         "claude_bin": os.path.expanduser(os.environ.get("PB_CLAUDE_BIN") or shutil.which("claude") or ""),
         "codex_bin": os.path.expanduser(os.environ.get("PB_CODEX_BIN") or shutil.which("codex") or ""),
+        "gauss_bin": os.path.expanduser(os.environ.get("PB_GAUSS_BIN") or shutil.which("gauss") or ""),
         "steak_pi_package": os.path.expanduser(os.environ.get("PB_STEAK_PI_PACKAGE") or ""),
         "steak_dsh_patch": os.path.expanduser(os.environ.get("PB_STEAK_DSH_PATCH") or ""),
         "codex_bridge": os.path.expanduser(os.environ.get("PB_CODEX_BRIDGE") or ""),

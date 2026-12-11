@@ -13,19 +13,17 @@ Python 3.11+. No runtime dependencies. By [Pareto Cybernetics](https://paretocyb
 
 ## Headline results
 
-Claude Sonnet 5.5 subscription, short set, three repeats (2026-11-14). Cost is
+Claude Sonnet 5.5 subscription, short set, two repeats (2026-12-11, ParetoBench 0.9.0). Cost is
 list-price estimation, not subscription billing; ratios compare with Claude Code.
 
-| Harness | Correct | Cost vs Claude Code (95%) | Time vs Claude Code (95%) |
-|---|---|---|---|
-| Claude Code | 60/60 | 1.00 | 1.00 |
-| Codex CLI | 60/60 | 0.69 (0.64 to 0.74), better | 0.89 (0.83 to 0.95) |
-| Steak DSH | 60/60 | 0.63 (0.57 to 0.71), better | 1.11 (1.05 to 1.18) |
-| Steak Pi | 60/60 | 0.48 (0.44 to 0.52), better | 0.96 (0.89 to 1.03) |
-| Steak Pi, lean | 60/60 | 0.49 (0.45 to 0.53), better | 0.95 (0.88 to 1.02) |
+| Harness | Correct | Cost per run | Median time | Cost vs Claude Code (95%) | Time vs Claude Code (95%) | Cheaper in |
+|---|---|---|---|---|---|---|
+| Claude Code 2.1.345 | 40/40 | $0.0192 | 11.1 s | 1.00 | 1.00 | - |
+| Gauss 0.4.2 | 40/40 | $0.0094 | 10.8 s | 0.49 (0.45 to 0.53) | 0.94 (0.85 to 1.05) | 40/40 |
+| Steak Pi 0.50.2 | 40/40 | $0.0099 | 14.9 s | 0.52 (0.46 to 0.58) | 1.29 (1.17 to 1.43) | 39/40 |
 
-Every arm solved every task: this compares cost and time, not harder-task ability.
-Codex needs an unpublished bridge you supply. [Full results and limitations](docs/RESULTS.md)
+Every arm solved every task: this compares cost and time, not harder-task ability. Haiku 5.5 and
+DeepSeek V4.1 Flash runs from the same day are in [Full results and limitations](docs/RESULTS.md)
 and the [live benchmarks page](https://paretocybernetics.com/benchmarks/).
 
 ## Install
@@ -124,8 +122,8 @@ scratch directory before generating a new report.
   not establish quality discrimination. Later exploratory long-set results are published;
   they do not establish that the admission gate passed.
 
-Eight adapters: `pi`, `steak-pi`, `claude-code`, `dsh`, `steak-dsh`, `codex`,
-`steak-pi-lean`, `steak-dsh-long`. A model's `harnesses` list controls availability.
+Nine adapters: `pi`, `steak-pi`, `claude-code`, `dsh`, `steak-dsh`, `codex`,
+`steak-pi-lean`, `steak-dsh-long`, `gauss`. A model's `harnesses` list controls availability.
 Subscription Codex needs a bridge you supply; none is shipped. Exact commands, adapter
 requirements, task definitions and statistical limits are in [the methodology](docs/METHODOLOGY.md).
 

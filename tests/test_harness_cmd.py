@@ -45,6 +45,7 @@ def mcfg():
         "pi": ["--model", "gw/model", "--thinking", "medium"],
         "steak_pi_extra": ["--steak-pi-paid-route=gw/model"],
         "claude": ["--model", "claude-x", "--effort", "medium"],
+        "gauss": ["--provider", "claude-code", "--model", "claude-x", "--effort", "medium"],
         "key": {"auth": "test", "env": "TEST_API_KEY"},
         "dsh": {"provider": "gw", "model": "model", "reasoningEffort": "high",
                 "route": {"baseURL": "https://x", "apiKeyEnv": "TEST_API_KEY"}},
@@ -197,6 +198,23 @@ class TestCommandConstruction(unittest.TestCase):
             self.assertIn(flag, argv)
         self.assert_no_secret(argv, env)
 
+    def test_gauss(self):
+        a = H.get_adapter("gauss")
+        self.assertEqual((a.name, a.family), ("gauss", "gauss"))
+        ex = dict(self.ex, gauss_bin=self.ex["claude_bin"])
+        a.validate(self.m, ex)
+        argv, env = a.build_command(ex, self.m, PROMPT, {})
+        self.assertEqual(argv[:3], [ex["gauss_bin"], "--provider", "claude-code"])
+        self.assertEqual(argv[-2:], ["-p", PROMPT])
+        for flag in ("--mode", "json", "--no-session", "--bare"):
+            self.assertIn(flag, argv)
+        self.assert_no_secret(argv, env)
+        self.assertFalse(a.needs_key(self.m))
+        self.assertTrue(a.needs_key({"gauss": ["--api-key-env", "K"]}))
+        with self.assertRaises(C.PBError) as cm:
+            a.validate(self.m, dict(ex, gauss_bin=""))
+        self.assertEqual(cm.exception.name, "gauss-bin-missing")
+
     def test_missing_binaries_named_errors(self):
         ex = dict(self.ex, pi_bin="", dsh_bin="", claude_bin="", steak_pi_package="", steak_dsh_patch="")
         for name, err in (("pi", "pi-bin-missing"), ("steak-pi", "pi-bin-missing"),
@@ -322,7 +340,7 @@ class TestCodexArm(unittest.TestCase):
         self.assertEqual(self.a.name, "codex")
         self.assertEqual(self.a.family, "codex")
         self.assertTrue(self.a.needs_key)
-        self.assertEqual(len(C.HARNESS_NAMES), 8)
+        self.assertEqual(len(C.HARNESS_NAMES), 9)
 
     def test_command_and_lane_home(self):
         self.a.validate(self.m, self.ex)
