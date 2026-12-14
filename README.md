@@ -1,8 +1,13 @@
 # ParetoBench
 
-[![Release](https://img.shields.io/github/v/release/michael-berardi/paretobench)](https://github.com/michael-berardi/paretobench/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)](#install)
+[![Latest release](https://img.shields.io/github/v/release/michael-berardi/paretobench?style=flat-square&label=release)](https://github.com/michael-berardi/paretobench/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-555?style=flat-square)](#install)
+[![Adapters](https://img.shields.io/badge/adapters-9-3178C6?style=flat-square)](#published-results-and-task-sets)
+
+**Measure which coding-agent harness or model gets the job done for less — with hidden checkers and paired statistics.**
+
+[Headline results](#headline-results) · [Install](#install) · [First use](#first-use) · [Published results](#published-results-and-task-sets) · [Privacy](#privacy)
 
 Compare coding-agent harnesses on one model, or models under one harness. For people
 choosing a coding-agent setup, it measures correctness, cost and time on the same tasks,
@@ -25,6 +30,8 @@ list-price estimation, not subscription billing; ratios compare with Claude Code
 Every arm solved every task: this compares cost and time, not harder-task ability. Haiku 5.5 and
 DeepSeek V4.1 Flash runs from the same day are in [Full results and limitations](docs/RESULTS.md)
 and the [live benchmarks page](https://paretocybernetics.com/benchmarks/).
+
+If these measurements informed your harness or model choice, starring the repo helps other engineers find reproducible benchmarks. Rough edges → [open an issue](https://github.com/michael-berardi/paretobench/issues).
 
 ## Install
 
@@ -179,7 +186,7 @@ Covers the statistics (bootstrap determinism, Wilson, sign test, frontier, verdi
 correct), the long set (deterministic generator, every reference passes, every untouched fixture fails, a runner run
 through scripted agents), the review bench (corpus and patch validation, verdict extraction, report math, the offline
 dry run and a scripted live run with resume and a process-group timeout), legacy row
-import, task-set mixing refusal, config validation, command construction for all eight harnesses with
+import, task-set mixing refusal, config validation, command construction for all nine harnesses with
 fake executables (keys never in argv), resume, stop cleanup with a fake slow harness, and the update
 check, notice and verified install against a fake release (no network).
 
@@ -187,4 +194,8 @@ check, notice and verified install against a fake release (no network).
 
 MIT, Pareto Cybernetics. See [LICENSE](LICENSE).
 
-Part of [Pareto Cybernetics](https://paretocybernetics.com): free, private, open-source tools for working with AI agents.
+---
+
+**Works well with** [Gauss](https://github.com/michael-berardi/gauss) (minimal harness) · [Steak Pi](https://github.com/michael-berardi/steak-pi) (Pi plugin) · [Steak DSH](https://github.com/michael-berardi/steak-dsh) (DeepSeek Harness plugin) · [All projects →](https://github.com/michael-berardi)
+
+Part of [Pareto Cybernetics](https://paretocybernetics.com/benchmarks/): free, private, open-source tools for working with AI agents.
