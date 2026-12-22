@@ -18,21 +18,21 @@ Python 3.11+. No runtime dependencies. By [Pareto Cybernetics](https://paretocyb
 
 ## Headline results
 
-Claude Sonnet 5.5 subscription, short set, two repeats (2026-12-21). Cost is list-price estimation, not
+Claude Sonnet 5.5 subscription, short set, two repeats (2026-12-22). Cost is list-price estimation, not
 subscription billing; ratios compare with Claude Code, and below 1.00 is cheaper or faster.
 
 | Harness | Correct | Cost per run | Median time | Cost vs Claude Code (95%) | Time vs Claude Code (95%) | Cheaper in |
 |---|---|---|---|---|---|---|
-| Claude Code 2.1.354 | 40/40 | $0.0202 | 7.7 s | 1.00 | 1.00 | - |
-| Gauss 2.1.19 | 40/40 | $0.0378 | 10.4 s | 1.87 (1.66 to 2.09) | 1.42 (1.32 to 1.52) | 5/40 |
-| Steak Pi 0.54.3 | 40/40 | $0.0127 | 9.1 s | 0.63 (0.50 to 0.77) | 1.19 (1.09 to 1.30) | 36/40 |
+| Claude Code 2.1.354 | 40/40 | $0.0199 | 8.1 s | 1.00 | 1.00 | - |
+| Gauss 2.1.21 | 40/40 | $0.0101 | 7.9 s | 0.51 (0.45 to 0.57) | 1.03 (0.96 to 1.12) | 40/40 |
+| Steak Pi 0.54.3 | 40/40 | $0.0140 | 12.6 s | 0.70 (0.57 to 0.84) | 1.62 (1.48 to 1.77) | 33/40 |
 
 - Every arm solved every task: this compares cost and time, not harder-task ability.
-- **Gauss 2.x costs more than Claude Code on a Claude login:** 1.87x on Sonnet 5.5 and 1.56x on Haiku 5.5. It now works through
-  the Claude Code program and wrote 10,834 (Sonnet) and 13,034 (Haiku) tokens per run to the prompt cache on average.
-  The lower figures published for Gauss 0.4.2 no longer apply.
-- **DeepSeek V4.1 Flash, against stock DeepSeek Harness:** Steak Pi cost 0.78 (0.65 to 0.95) and stock Pi 0.83 (0.73 to 0.94).
-  Steak DSH, 0.88 (0.70 to 1.06), and Gauss, 1.04 (0.82 to 1.31), show no clear cost difference.
+- **On Claude Haiku 5.5** Gauss cost 0.69 (0.60 to 0.78) and Steak Pi 0.53 (0.45 to 0.61) times as much as Claude Code.
+- **DeepSeek V4.1 Flash, against stock DeepSeek Harness:** Steak DSH cost 0.67 (0.61 to 0.75), Steak Pi 0.68 (0.60 to 0.77) and
+  stock Pi 0.72 (0.63 to 0.84). Gauss cost more, 1.78 (1.27 to 2.52), and varied a lot between runs.
+- **Corrected 2026-12-22:** version 0.9.1 said Gauss costs more than Claude Code. Those runs had loaded the operator's own
+  `CLAUDE.md` and hooks, so they were not stock. They are removed and were run again without them.
 
 All three runs: [Full results and limitations](docs/RESULTS.md) and the
 [live benchmarks page](https://paretocybernetics.com/benchmarks/).

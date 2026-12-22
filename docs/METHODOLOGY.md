@@ -129,7 +129,8 @@ Exact commands (prompt last, cwd is the fresh fixture):
   settings.json lists the Steak Pi package. Optional steak-pi-only flags come from `steak_pi_extra`.
 - claude-code: `<PB_CLAUDE_BIN> -p <model args> --no-session-persistence --setting-sources ""
   --disable-slash-commands --strict-mcp-config --no-chrome --permission-mode acceptEdits
-  --allowedTools Bash,Read,Edit,Write,Glob,Grep --output-format json <prompt>`.
+  --allowedTools Bash,Read,Edit,Write,Glob,Grep --output-format json <prompt>`, with `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` in the
+  child environment. `--setting-sources ""` keeps the operator's settings, hooks and plugins out, the variable the `CLAUDE.md` files.
 - dsh: `<PB_DSH_BIN> headless --patch <generated model patch> --json --permission-mode workspace-write
   --approval-policy never <prompt>`. Per-lane DSH_HOME, telemetry disabled.
 - steak-dsh: the dsh command plus `--patch <PB_STEAK_DSH_PATCH>` after the model patch.
@@ -158,7 +159,9 @@ Exact commands (prompt last, cwd is the fresh fixture):
 - gauss: `<PB_GAUSS_BIN or gauss on PATH> <gauss model args> --json --no-session -p <prompt>`. Needs Gauss 2.x, which prints
   one JSON result (`text`, `stopReason`, `usage`, `turns`); older releases are not supported. A non-zero exit, a
   `stopReason` of `error` or output with no result is a harness failure. The runner supplies the model's key, in the child
-  environment, only when the model args carry `--api-key-env`. Tool calls and reasoning tokens are not reported.
+  environment, only when the model args carry `--api-key-env`. Tool calls and reasoning tokens are not reported. With
+  `--provider claude-code` Gauss starts the Claude Code program; the lane gives it a two-line wrapper (`GAUSS_CLAUDE_BIN`) that adds
+  `--setting-sources ""`, and the same `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, so it too runs without the operator's configuration.
 - steak-dsh-long: the steak-dsh command plus `--patch <long.patch.yml>` after the bundle patch, where
   `long.patch.yml` is looked up beside `PB_STEAK_DSH_PATCH`. A bundle without it stops the run before anything
   starts with the named error `steak-dsh-long-patch-missing`.

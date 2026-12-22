@@ -1,11 +1,17 @@
-"""Gauss 2.x (native): stock config, one JSON result per prompt (--json), nothing saved (--no-session)."""
+"""Gauss 2.x (native): stock config, one JSON result per prompt (--json), nothing saved (--no-session).
+
+On a Claude login Gauss drives the Claude Code program, which would load the operator's CLAUDE.md, settings, hooks and
+plugins. Gauss has no flag for that, so it gets a two-line wrapper that starts the same program without them, exactly as
+the claude-code arm does."""
 import json
 import os
 import subprocess
 
 from .. import config as C
 from ..config import PBError
-from . import RunFail, empty_usage
+from . import RunFail, claude_code, empty_usage
+
+WRAPPER = '#!/bin/sh\nexec "$PB_STOCK_CLAUDE" "$@" --setting-sources ""\n'
 
 name = "gauss"
 family = "gauss"
@@ -16,11 +22,19 @@ def needs_key(mcfg):
     return "--api-key-env" in (mcfg.get("gauss") or [])
 
 
+def uses_claude(mcfg):
+    """True when the model args route Gauss through the Claude Code program."""
+    a = mcfg.get("gauss") or []
+    return any(x == "--provider=claude-code" or a[i:i + 2] == ["--provider", "claude-code"] for i, x in enumerate(a))
+
+
 def validate(mcfg, ex):
     if not ex.get("gauss_bin") or not os.path.isfile(ex["gauss_bin"]):
         raise PBError("gauss-bin-missing", f"{ex.get('gauss_bin') or '(not found)'} (set PB_GAUSS_BIN or put gauss on PATH)")
     if not isinstance(mcfg.get("gauss"), list):
         raise PBError("harness-unavailable-for-model", "model has no 'gauss' list of model args")
+    if uses_claude(mcfg):
+        claude_code.validate({"claude": []}, ex)
 
 
 def version(ex):
@@ -29,12 +43,21 @@ def version(ex):
 
 
 def setup_lane(ex, mcfg, work, slot, lane_name):
-    return {}
+    if not uses_claude(mcfg):
+        return {}
+    path = os.path.join(work, "agents", f"{lane_name}-{slot}", "claude")
+    if not os.path.isfile(path):
+        os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+        C.write_private(path, WRAPPER)
+        os.chmod(path, 0o700)
+    return {"claude": path}
 
 
 def build_command(ex, mcfg, prompt, lane, model_patch=None, extra_patches=()):
     argv = [ex["gauss_bin"]] + list(mcfg["gauss"]) + ["--json", "--no-session", "-p", prompt]
-    return argv, {}
+    if not uses_claude(mcfg):
+        return argv, {}
+    return argv, dict(claude_code.STOCK_ENV, GAUSS_CLAUDE_BIN=lane["claude"], PB_STOCK_CLAUDE=ex["claude_bin"])
 
 
 def parse(rc, out, err, scrub):

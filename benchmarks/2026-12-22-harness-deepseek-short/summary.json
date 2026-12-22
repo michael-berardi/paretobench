@@ -1,0 +1,793 @@
+{
+  "pb_version": "0.9.2",
+  "bench": "harness",
+  "task_set": "3c3185f48a7f97a0",
+  "rows": 200,
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 1,
+    "unit": "(task, rep) pairs"
+  },
+  "groups": {
+    "deepseek": {
+      "rates": {
+        "i": 3.5e-08,
+        "cr": 5e-09,
+        "cw": 0,
+        "o": 5e-07
+      },
+      "metric": "cost $",
+      "note": "per-token prices of the route; DSH cannot send the gateway's session-affinity headers on a declared route, Steak Pi does",
+      "baseline": "dsh",
+      "entries": {
+        "dsh": {
+          "correct": 40,
+          "total": 40,
+          "correct_rate": 1.0,
+          "wilson95": [
+            0.9123783988027134,
+            1.0
+          ],
+          "i": 196047,
+          "cr": 1433856,
+          "cw": 0,
+          "o": 47212,
+          "metric": 0.037636925,
+          "metric_per_correct": 0.000940923125,
+          "median_sec": 9.2,
+          "p90_sec": 17.3,
+          "median_turns": 5.0,
+          "pass_at_k": {
+            "k": 2,
+            "pass_any": 1.0,
+            "pass_all": 1.0
+          },
+          "timeouts": 0,
+          "per_rep_correct": {
+            "0": 1.0,
+            "1": 1.0
+          },
+          "dollars": 0.037636925,
+          "frontier_cost": false,
+          "frontier_time": false
+        },
+        "gauss": {
+          "correct": 40,
+          "total": 40,
+          "correct_rate": 1.0,
+          "wilson95": [
+            0.9123783988027134,
+            1.0
+          ],
+          "i": 266008,
+          "cr": 1126144,
+          "cw": 0,
+          "o": 103760,
+          "metric": 0.066821,
+          "metric_per_correct": 0.0016705250000000002,
+          "median_sec": 10.8,
+          "p90_sec": 27.4,
+          "median_turns": 6.0,
+          "pass_at_k": {
+            "k": 2,
+            "pass_any": 1.0,
+            "pass_all": 1.0
+          },
+          "timeouts": 0,
+          "per_rep_correct": {
+            "0": 1.0,
+            "1": 1.0
+          },
+          "dollars": 0.066821,
+          "frontier_cost": false,
+          "frontier_time": false
+        },
+        "pi": {
+          "correct": 40,
+          "total": 40,
+          "correct_rate": 1.0,
+          "wilson95": [
+            0.9123783988027134,
+            1.0
+          ],
+          "i": 263296,
+          "cr": 350592,
+          "cw": 0,
+          "o": 32568,
+          "metric": 0.02725232,
+          "metric_per_correct": 0.000681308,
+          "median_sec": 7.7,
+          "p90_sec": 15.1,
+          "median_turns": 4.0,
+          "pass_at_k": {
+            "k": 2,
+            "pass_any": 1.0,
+            "pass_all": 1.0
+          },
+          "timeouts": 0,
+          "per_rep_correct": {
+            "0": 1.0,
+            "1": 1.0
+          },
+          "dollars": 0.02725232,
+          "frontier_cost": false,
+          "frontier_time": true
+        },
+        "steak-dsh": {
+          "correct": 40,
+          "total": 40,
+          "correct_rate": 1.0,
+          "wilson95": [
+            0.9123783988027134,
+            1.0
+          ],
+          "i": 158236,
+          "cr": 689408,
+          "cw": 0,
+          "o": 32807,
+          "metric": 0.0253888,
+          "metric_per_correct": 0.00063472,
+          "median_sec": 7.85,
+          "p90_sec": 12.4,
+          "median_turns": 4.5,
+          "pass_at_k": {
+            "k": 2,
+            "pass_any": 1.0,
+            "pass_all": 1.0
+          },
+          "timeouts": 0,
+          "per_rep_correct": {
+            "0": 1.0,
+            "1": 1.0
+          },
+          "dollars": 0.0253888,
+          "frontier_cost": true,
+          "frontier_time": false
+        },
+        "steak-pi": {
+          "correct": 40,
+          "total": 40,
+          "correct_rate": 1.0,
+          "wilson95": [
+            0.9123783988027134,
+            1.0
+          ],
+          "i": 223354,
+          "cr": 456576,
+          "cw": 0,
+          "o": 31278,
+          "metric": 0.025739269999999998,
+          "metric_per_correct": 0.0006434817499999999,
+          "median_sec": 9.45,
+          "p90_sec": 14.0,
+          "median_turns": 5.0,
+          "pass_at_k": {
+            "k": 2,
+            "pass_any": 1.0,
+            "pass_all": 1.0
+          },
+          "timeouts": 0,
+          "per_rep_correct": {
+            "0": 1.0,
+            "1": 1.0
+          },
+          "dollars": 0.025739269999999998,
+          "frontier_cost": false,
+          "frontier_time": false
+        }
+      },
+      "vs_baseline": {
+        "gauss": {
+          "pairs": 40,
+          "cost": {
+            "ratio": 1.7754107170019868,
+            "ci95": [
+              1.2687551859194022,
+              2.520149232394485
+            ]
+          },
+          "total_input": {
+            "ratio": 0.8541318102979134,
+            "ci95": [
+              0.5746231147993096,
+              1.2209851920492412
+            ]
+          },
+          "output": {
+            "ratio": 2.1977463356773703,
+            "ci95": [
+              1.5636000686872156,
+              3.186720698254364
+            ]
+          },
+          "wall_time": {
+            "ratio": 1.4825389334591788,
+            "ci95": [
+              1.1481481481481481,
+              1.9169166858989153
+            ]
+          },
+          "cost_wins": 13,
+          "correct": [
+            40,
+            40
+          ],
+          "discordant": [
+            0,
+            0
+          ],
+          "sign_test_p": null,
+          "verdict": "worse"
+        },
+        "pi": {
+          "pairs": 40,
+          "cost": {
+            "ratio": 0.7240846588822014,
+            "ci95": [
+              0.6262231783398383,
+              0.8358079867140599
+            ]
+          },
+          "total_input": {
+            "ratio": 0.37664081850269615,
+            "ci95": [
+              0.3257035619372496,
+              0.43300981872656646
+            ]
+          },
+          "output": {
+            "ratio": 0.6898246208591036,
+            "ci95": [
+              0.5915800231922798,
+              0.8119689499632854
+            ]
+          },
+          "wall_time": {
+            "ratio": 0.8404907975460122,
+            "ci95": [
+              0.7482169872487573,
+              0.9438061938061938
+            ]
+          },
+          "cost_wins": 33,
+          "correct": [
+            40,
+            40
+          ],
+          "discordant": [
+            0,
+            0
+          ],
+          "sign_test_p": null,
+          "verdict": "better"
+        },
+        "steak-dsh": {
+          "pairs": 40,
+          "cost": {
+            "ratio": 0.6745715809673611,
+            "ci95": [
+              0.6101475060953178,
+              0.7522946956319034
+            ]
+          },
+          "total_input": {
+            "ratio": 0.5200579420983948,
+            "ci95": [
+              0.4661637963209221,
+              0.5805731828996853
+            ]
+          },
+          "output": {
+            "ratio": 0.6948868931627552,
+            "ci95": [
+              0.6226395318368416,
+              0.7902572465674155
+            ]
+          },
+          "wall_time": {
+            "ratio": 0.8246814535158093,
+            "ci95": [
+              0.7589285714285714,
+              0.8956317028511639
+            ]
+          },
+          "cost_wins": 34,
+          "correct": [
+            40,
+            40
+          ],
+          "discordant": [
+            0,
+            0
+          ],
+          "sign_test_p": null,
+          "verdict": "better"
+        },
+        "steak-pi": {
+          "pairs": 40,
+          "cost": {
+            "ratio": 0.6838834469075249,
+            "ci95": [
+              0.6005697686888326,
+              0.7735431706033301
+            ]
+          },
+          "total_input": {
+            "ratio": 0.41715979417180044,
+            "ci95": [
+              0.37425383231721876,
+              0.4668350458647354
+            ]
+          },
+          "output": {
+            "ratio": 0.6625010590527832,
+            "ci95": [
+              0.5871852517985612,
+              0.7439428193007696
+            ]
+          },
+          "wall_time": {
+            "ratio": 0.9882019820670127,
+            "ci95": [
+              0.9053837342497136,
+              1.07059384688767
+            ]
+          },
+          "cost_wins": 36,
+          "correct": [
+            40,
+            40
+          ],
+          "discordant": [
+            0,
+            0
+          ],
+          "sign_test_p": null,
+          "verdict": "better"
+        }
+      },
+      "per_task": {
+        "h1": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h10": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h11": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h12": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h2": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h3": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h4": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h5": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h6": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h7": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h8": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "h9": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "t1": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "t2": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "t3": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "t4": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "t5": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "t6": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "t7": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "t8": {
+          "dsh": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "pi": [
+            2,
+            2
+          ],
+          "steak-dsh": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        }
+      }
+    }
+  }
+}

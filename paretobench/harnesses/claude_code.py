@@ -1,4 +1,4 @@
-"""Claude Code, stock config. Claude models only."""
+"""Claude Code, stock config. Claude models only. The operator's own CLAUDE.md, settings, hooks and plugins stay out."""
 import json
 import os
 import subprocess
@@ -9,6 +9,9 @@ from . import RunFail, empty_usage
 
 name = "claude-code"
 family = "claude"
+# `--setting-sources ""` drops user settings, hooks and plugins, but Claude Code still loads the operator's CLAUDE.md
+# files. This documented switch keeps them out, so a run measures the harness and not one person's instructions.
+STOCK_ENV = {"CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1"}
 
 
 def validate(mcfg, ex):
@@ -32,7 +35,7 @@ def build_command(ex, mcfg, prompt, lane, model_patch=None, extra_patches=()):
         "--no-session-persistence", "--setting-sources", "", "--disable-slash-commands",
         "--strict-mcp-config", "--no-chrome", "--permission-mode", "acceptEdits",
         "--allowedTools", "Bash,Read,Edit,Write,Glob,Grep", "--output-format", "json", prompt]
-    return argv, {}
+    return argv, dict(STOCK_ENV)
 
 
 def review_command(ex, mcfg, prompt, lane, model_patch=None, extra_patches=()):
@@ -41,7 +44,7 @@ def review_command(ex, mcfg, prompt, lane, model_patch=None, extra_patches=()):
         "--no-session-persistence", "--setting-sources", "", "--disable-slash-commands",
         "--strict-mcp-config", "--no-chrome", "--tools", "Read,Glob,Grep",
         "--allowedTools", "Read,Glob,Grep", "--output-format", "json", prompt]
-    return argv, {}
+    return argv, dict(STOCK_ENV)
 
 
 def parse(rc, out, err, scrub):

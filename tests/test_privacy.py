@@ -107,7 +107,7 @@ class TestOfflineCommandsMakeNoNetworkCall(unittest.TestCase):
     def test_offline_cli_commands_never_open_a_socket(self):
         rows_dir = tempfile.mkdtemp(prefix="pb-privacy-rows-")
         self.addCleanup(shutil.rmtree, rows_dir, True)
-        published = os.path.join(REPO, "benchmarks", "2026-11-14-harness-sonnet-short", "rows.jsonl")
+        published = os.path.join(REPO, "benchmarks", "2026-12-22-harness-sonnet-short", "rows.jsonl")
         with open(published) as src:
             row = json.loads(src.readline())
         row["model"] = "example-flat"  # the shipped example config supplies its rates

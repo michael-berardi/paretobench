@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 
@@ -197,13 +198,38 @@ class TestCommandConstruction(unittest.TestCase):
                      "--allowedTools", "Bash,Read,Edit,Write,Glob,Grep", "--output-format", "json"):
             self.assertIn(flag, argv)
         self.assert_no_secret(argv, env)
+        self.assertEqual(env, {"CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1"})  # the operator's CLAUDE.md is not stock
+        self.assertEqual(a.review_command(self.ex, self.m, PROMPT, lane)[1], env)
+
+    def test_gauss_on_a_claude_login_starts_claude_without_operator_config(self):
+        a = H.get_adapter("gauss")
+        ex = dict(self.ex, gauss_bin=self.ex["claude_bin"])
+        with open(ex["claude_bin"], "w") as f:  # a fake claude that prints what it was given
+            f.write('#!/bin/sh\nfor x in "$@"; do printf "[%s]" "$x"; done\nprintf "%s" "$CLAUDE_CODE_DISABLE_CLAUDE_MDS"\n')
+        lane = a.setup_lane(ex, self.m, self.work, 0, "gauss")
+        self.assertEqual(lane, a.setup_lane(ex, self.m, self.work, 0, "gauss"))
+        _, env = a.build_command(ex, self.m, PROMPT, lane)
+        got = subprocess.run([env["GAUSS_CLAUDE_BIN"], "-p", "a b"], env=dict(os.environ, **env),
+                             capture_output=True, text=True, timeout=30)
+        self.assertEqual((got.returncode, got.stdout), (0, "[-p][a b][--setting-sources][]1"))
+        with self.assertRaises(C.PBError) as cm:
+            a.validate(self.m, dict(ex, claude_bin=""))
+        self.assertEqual(cm.exception.name, "claude-bin-missing")
+
+    def test_gauss_on_an_api_key_needs_no_claude(self):
+        a = H.get_adapter("gauss")
+        ex = dict(self.ex, gauss_bin=self.ex["dsh_bin"], claude_bin="")
+        m = dict(self.m, gauss=["--provider", "openai-chat", "--model", "x", "--api-key-env", "K"])
+        a.validate(m, ex)
+        lane = a.setup_lane(ex, m, self.work, 0, "gauss")
+        self.assertEqual((lane, a.build_command(ex, m, PROMPT, lane)[1]), ({}, {}))
 
     def test_gauss(self):
         a = H.get_adapter("gauss")
         self.assertEqual((a.name, a.family), ("gauss", "gauss"))
         ex = dict(self.ex, gauss_bin=self.ex["claude_bin"])
         a.validate(self.m, ex)
-        argv, env = a.build_command(ex, self.m, PROMPT, {})
+        argv, env = a.build_command(ex, self.m, PROMPT, a.setup_lane(ex, self.m, self.work, 0, "gauss"))
         self.assertEqual(argv[:3], [ex["gauss_bin"], "--provider", "claude-code"])
         self.assertEqual(argv[-2:], ["-p", PROMPT])
         self.assertEqual(argv[-4:-2], ["--json", "--no-session"])

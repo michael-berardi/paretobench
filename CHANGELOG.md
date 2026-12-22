@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.2 - 2026-12-22
+
+- **Fixed: the Claude Code and Gauss arms were not stock.** Both loaded the operator's own `CLAUDE.md` files, and Gauss on a Claude login
+  also the hooks and plugins. Both now run without them (`CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` and `--setting-sources ""`; Gauss
+  through a two-line wrapper around the same program). A Gauss model on a Claude login now needs `claude` on PATH or
+  `PB_CLAUDE_BIN`, and stops with `claude-bin-missing` without it. Tests added.
+- **Corrected claim.** 0.9.1 said Gauss costs 1.87x as much as Claude Code on Sonnet 5.5 and 1.56x on Haiku 5.5. Measured stock, Gauss
+  2.1.21 costs 0.51 (0.45 to 0.57) and 0.69 (0.60 to 0.78) times as much.
+- **Fresh published runs (2026-12-22)** on Claude Sonnet 5.5, Claude Haiku 5.5 and DeepSeek V4.1 Flash with Gauss 2.1.21. Every
+  earlier run with a Claude Code arm is removed from the repository, because it had the same fault.
+
 ## 0.9.1 - 2026-12-21
 
 - **The `gauss` adapter runs Gauss 2.x.** Gauss 2.x dropped `--mode json` and `--bare`, so the adapter now passes `--json`

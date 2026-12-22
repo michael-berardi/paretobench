@@ -265,7 +265,7 @@ class TestReadOnlyCommands(unittest.TestCase):
         # it pushes the model to emit a plan instead of a verdict line.
         self.assertEqual(argv[argv.index("--tools") + 1], "Read,Glob,Grep")
         self.assertNotIn("plan", argv)
-        self.assertEqual(env, {})
+        self.assertEqual(env, {"CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1"})  # the operator's CLAUDE.md is not stock
 
 
 FAKE_REVIEWER = textwrap.dedent("""\
