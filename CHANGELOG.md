@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.1 - 2026-12-21
+
+- **The `gauss` adapter runs Gauss 2.x.** Gauss 2.x dropped `--mode json` and `--bare`, so the adapter now passes `--json`
+  and `--no-session` and reads the single JSON result. A non-zero exit, a `stopReason` of `error` or output with no result
+  is a named harness failure. Older Gauss releases that need `--mode json` are no longer supported. Tests added.
+- **Fresh published runs (2026-12-21)** on Claude Sonnet 5.5, Claude Haiku 5.5 and DeepSeek V4.1 Flash with Claude Code
+  2.1.354, Gauss 2.1.19, Steak Pi 0.54.3, Steak DSH 0.25.0, Pi 1.0.4 and DeepSeek Harness 0.2.2-rc.1. README and
+  `docs/RESULTS.md` now lead with them; the 2026-12-11 runs are superseded and kept as an archive.
+- **Corrected claims.** On a Claude login Gauss now costs more than Claude Code (1.87x on Sonnet 5.5, 1.56x on Haiku 5.5),
+  not less. Steak DSH shows no clear cost difference from stock DeepSeek Harness (0.88, 0.70 to 1.06).
+
 ## 0.9.0 - 2026-12-11
 
 - **New `gauss` harness adapter.** Runs Gauss (`gauss-harness`) with `--bare`, `--mode json` and `--no-session`, parses its

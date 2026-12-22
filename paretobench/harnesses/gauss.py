@@ -1,11 +1,11 @@
-"""Gauss (gauss-harness): the zero-dependency coding agent, stock config, run with --bare so no workspace
-context file coaches it. Same pi-json event stream as Pi, so usage is parsed the same way."""
+"""Gauss 2.x (native): stock config, one JSON result per prompt (--json), nothing saved (--no-session)."""
+import json
 import os
 import subprocess
 
 from .. import config as C
 from ..config import PBError
-from . import pi as _pi
+from . import RunFail, empty_usage
 
 name = "gauss"
 family = "gauss"
@@ -33,11 +33,27 @@ def setup_lane(ex, mcfg, work, slot, lane_name):
 
 
 def build_command(ex, mcfg, prompt, lane, model_patch=None, extra_patches=()):
-    argv = [ex["gauss_bin"]] + list(mcfg["gauss"]) + ["--mode", "json", "--no-session", "--bare", "-p", prompt]
+    argv = [ex["gauss_bin"]] + list(mcfg["gauss"]) + ["--json", "--no-session", "-p", prompt]
     return argv, {}
 
 
-parse = _pi.parse
+def parse(rc, out, err, scrub):
+    j = None
+    for line in reversed((out or "").strip().splitlines()):
+        try:
+            j = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(j, dict) and "usage" in j:
+            break
+        j = None
+    if rc != 0 or j is None or j.get("stopReason") == "error":
+        raise RunFail(f"gauss exit {rc}: {scrub(err or '')[-200:]}", out, err)
+    x = j["usage"]
+    u = empty_usage()
+    u.update(i=x.get("input", 0), cr=x.get("cacheRead", 0), cw=x.get("cacheWrite", 0), o=x.get("output", 0),
+             reasoning=None, turns=j.get("turns"), tools=None)
+    return u, j.get("text", "")
 
 
 def after_run(lane):

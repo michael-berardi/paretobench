@@ -1,5 +1,7 @@
 # Claude Sonnet 5.5: harness run, short set, 2026-12-11
 
+Superseded by the [2026-12-21 run](../2026-12-21-harness-sonnet-short) on newer releases; kept as history.
+
 Answer first: every harness solved every task, so correctness does not separate them; cost and time do.
 
 ## What was run

@@ -137,6 +137,51 @@ print("ok")
 """
 
 
+FAKE_GAUSS = """\
+#!{python}
+import json, os, sys
+with open({log!r}, "a") as f:
+    f.write(json.dumps({{"argv": sys.argv[1:], "key": os.environ.get("TEST_API_KEY")}}) + "\\n")
+if "--version" in sys.argv:
+    print("gauss 2.0.0")
+elif "--mode" in sys.argv or "--bare" in sys.argv:
+    sys.exit("unknown flag")
+else:
+    print(json.dumps({{"text": "ok", "stopReason": "stop", "turns": 2,
+                      "usage": {{"input": 7, "output": 5, "cacheRead": 3, "cacheWrite": 1}}}}))
+"""
+
+
+class TestGaussRun(RunnerTestBase):
+    """The real gauss adapter through the runner, with a fake gauss executable."""
+
+    def test_usage_is_recorded_and_the_key_stays_out_of_argv(self):
+        secret = "sk-gauss-test"
+        with open(os.path.join(self.d, "auth.json"), "w") as f:
+            json.dump({"test": {"type": "api_key", "key": secret}}, f)
+        gauss = os.path.join(self.d, "gauss")
+        with open(gauss, "w") as f:
+            f.write(FAKE_GAUSS.format(python=sys.executable, log=self.count_file))
+        os.chmod(gauss, 0o755)
+        models = {"fm": {"harnesses": ["gauss"], "gauss": ["--api-key-env", "TEST_API_KEY", "--model", "m"],
+                         "key": {"auth": "test", "env": "TEST_API_KEY"},
+                         "rates": {"i": 0, "cr": 0, "cw": 0, "o": 0}}}
+        ex = dict(self.ex, gauss_bin=gauss)
+        entries = RUN.build_entries("harness", models, ex, model="fm", harness_names=["gauss"])
+        RUN.run_bench("harness", entries, 1, 1, self.out, task_names=["t3"], timeout=60, ex=ex)
+        with open(self.count_file) as f:
+            calls = [json.loads(l) for l in f]
+        runs = [c for c in calls if "--version" not in c["argv"]]
+        self.assertEqual(len(runs), 2)  # one warm-up, one measured run
+        self.assertEqual({c["key"] for c in runs}, {secret})
+        for c in calls:
+            self.assertNotIn(secret, " ".join(c["argv"]))
+        row, = self.rows()
+        self.assertEqual((row["i"], row["cr"], row["cw"], row["o"], row["turns"], row["err"]), (7, 3, 1, 5, 2, ""))
+        self.assertEqual(row["harness_version"], "gauss 2.0.0")
+        self.assertNotIn(secret, json.dumps(row))
+
+
 class TestKeyInjection(RunnerTestBase):
     """The runner injects the key by the adapter's needs_key attribute, not by the family name."""
     MODELS = {"fm": {"harnesses": ["pi"], "pi": ["--model", "x"], "key": {"auth": "test", "env": "TEST_API_KEY"},

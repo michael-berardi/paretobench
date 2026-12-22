@@ -10,7 +10,7 @@ Once a day, an interactive command checks for a newer release in the background.
 one, two lines follow the command's output on stderr:
 
 ```text
-paretobench 0.9.0 available (you have 0.8.0) · run: paretobench update
+paretobench 0.9.1 available (you have 0.9.0) · run: paretobench update
 turn on automatic updates: paretobench update --auto on · skip: paretobench update --skip
 ```
 
@@ -50,7 +50,7 @@ the notice again, and `update --check` prints the cause.
   successfully, and seven days at most. Download files are removed whether the install
   succeeds or fails.
 - **uv tool, pipx, pip**: `update` runs the package manager, pinned to the release tag on
-  GitHub (for example `uv tool install --force git+https://github.com/michael-berardi/paretobench@v0.9.0`).
+  GitHub (for example `uv tool install --force git+https://github.com/michael-berardi/paretobench@v0.9.1`).
   The PyPI package named `paretobench` is a different project and is never installed. Task
   sets still come from `PARETOBENCH_TASKS`, so update that checkout too.
 - **Source checkout** (`./pb`): the notice says `git pull`; `update` changes nothing.

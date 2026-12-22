@@ -18,18 +18,24 @@ Python 3.11+. No runtime dependencies. By [Pareto Cybernetics](https://paretocyb
 
 ## Headline results
 
-Claude Sonnet 5.5 subscription, short set, two repeats (2026-12-11, ParetoBench 0.9.0). Cost is
-list-price estimation, not subscription billing; ratios compare with Claude Code.
+Claude Sonnet 5.5 subscription, short set, two repeats (2026-12-21). Cost is list-price estimation, not
+subscription billing; ratios compare with Claude Code, and below 1.00 is cheaper or faster.
 
 | Harness | Correct | Cost per run | Median time | Cost vs Claude Code (95%) | Time vs Claude Code (95%) | Cheaper in |
 |---|---|---|---|---|---|---|
-| Claude Code 2.1.345 | 40/40 | $0.0192 | 11.1 s | 1.00 | 1.00 | - |
-| Gauss 0.4.2 | 40/40 | $0.0094 | 10.8 s | 0.49 (0.45 to 0.53) | 0.94 (0.85 to 1.05) | 40/40 |
-| Steak Pi 0.50.2 | 40/40 | $0.0099 | 14.9 s | 0.52 (0.46 to 0.58) | 1.29 (1.17 to 1.43) | 39/40 |
+| Claude Code 2.1.354 | 40/40 | $0.0202 | 7.7 s | 1.00 | 1.00 | - |
+| Gauss 2.1.19 | 40/40 | $0.0378 | 10.4 s | 1.87 (1.66 to 2.09) | 1.42 (1.32 to 1.52) | 5/40 |
+| Steak Pi 0.54.3 | 40/40 | $0.0127 | 9.1 s | 0.63 (0.50 to 0.77) | 1.19 (1.09 to 1.30) | 36/40 |
 
-Every arm solved every task: this compares cost and time, not harder-task ability. Haiku 5.5 and
-DeepSeek V4.1 Flash runs from the same day are in [Full results and limitations](docs/RESULTS.md)
-and the [live benchmarks page](https://paretocybernetics.com/benchmarks/).
+- Every arm solved every task: this compares cost and time, not harder-task ability.
+- **Gauss 2.x costs more than Claude Code on a Claude login:** 1.87x on Sonnet 5.5 and 1.56x on Haiku 5.5. It now works through
+  the Claude Code program and wrote 10,834 (Sonnet) and 13,034 (Haiku) tokens per run to the prompt cache on average.
+  The lower figures published for Gauss 0.4.2 no longer apply.
+- **DeepSeek V4.1 Flash, against stock DeepSeek Harness:** Steak Pi cost 0.78 (0.65 to 0.95) and stock Pi 0.83 (0.73 to 0.94).
+  Steak DSH, 0.88 (0.70 to 1.06), and Gauss, 1.04 (0.82 to 1.31), show no clear cost difference.
+
+All three runs: [Full results and limitations](docs/RESULTS.md) and the
+[live benchmarks page](https://paretocybernetics.com/benchmarks/).
 
 If these measurements informed your harness or model choice, starring the repo helps other engineers find reproducible benchmarks. Rough edges → [open an issue](https://github.com/michael-berardi/paretobench/issues).
 
@@ -142,7 +148,7 @@ No machine-specific path or secret lives in this repo.
 - The real file is `$PARETOBENCH_CONFIG` or `~/.config/paretobench/models.json`: per model, a `harnesses`
   list, per-harness settings (`pi` model args, optional `steak_pi_extra`, `claude` args, a `dsh` route,
   `key.auth`/`key.env`) and one `rates` table applied to every harness.
-- Executables come from env with PATH defaults: `PB_PI_BIN`, `PB_DSH_BIN`, `PB_CLAUDE_BIN`, `PB_CODEX_BIN`,
+- Executables come from env with PATH defaults: `PB_PI_BIN`, `PB_DSH_BIN`, `PB_CLAUDE_BIN`, `PB_CODEX_BIN`, `PB_GAUSS_BIN`,
   `PB_CODEX_BRIDGE` (only for the codex arm on a Claude Code subscription model: a bridge script you supply, see
   docs/METHODOLOGY.md; unset stops that arm with `codex-bridge-unset`),
   `PB_STEAK_PI_PACKAGE` (the Steak Pi package dir), `PB_STEAK_DSH_PATCH` (the bundle's cordis.patch.yml),

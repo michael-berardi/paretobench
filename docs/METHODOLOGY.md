@@ -155,6 +155,10 @@ Exact commands (prompt last, cwd is the fresh fixture):
   points at it, serves the Responses API by sending each request through the user's Claude Code login, runs the codex
   command and exits with its exit code. Stock `dsh` cannot run on such a model and is refused with
   `harness-unavailable-for-model`.
+- gauss: `<PB_GAUSS_BIN or gauss on PATH> <gauss model args> --json --no-session -p <prompt>`. Needs Gauss 2.x, which prints
+  one JSON result (`text`, `stopReason`, `usage`, `turns`); older releases are not supported. A non-zero exit, a
+  `stopReason` of `error` or output with no result is a harness failure. The runner supplies the model's key, in the child
+  environment, only when the model args carry `--api-key-env`. Tool calls and reasoning tokens are not reported.
 - steak-dsh-long: the steak-dsh command plus `--patch <long.patch.yml>` after the bundle patch, where
   `long.patch.yml` is looked up beside `PB_STEAK_DSH_PATCH`. A bundle without it stops the run before anything
   starts with the named error `steak-dsh-long-patch-missing`.

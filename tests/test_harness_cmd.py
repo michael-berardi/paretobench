@@ -206,8 +206,9 @@ class TestCommandConstruction(unittest.TestCase):
         argv, env = a.build_command(ex, self.m, PROMPT, {})
         self.assertEqual(argv[:3], [ex["gauss_bin"], "--provider", "claude-code"])
         self.assertEqual(argv[-2:], ["-p", PROMPT])
-        for flag in ("--mode", "json", "--no-session", "--bare"):
-            self.assertIn(flag, argv)
+        self.assertEqual(argv[-4:-2], ["--json", "--no-session"])
+        for flag in ("--mode", "--bare"):  # Gauss 2.x refuses both
+            self.assertNotIn(flag, argv)
         self.assert_no_secret(argv, env)
         self.assertFalse(a.needs_key(self.m))
         self.assertTrue(a.needs_key({"gauss": ["--api-key-env", "K"]}))
@@ -283,6 +284,28 @@ class TestParsing(unittest.TestCase):
         self.assertEqual(text, "hi")
         with self.assertRaises(H.RunFail):
             H.get_adapter("claude-code").parse(0, "not json", "", lambda s: s)
+
+    GAUSS = {"text": "done", "stopReason": "stop", "turns": 3,
+             "usage": {"input": 9, "output": 4, "cacheRead": 3, "cacheWrite": 2}}
+
+    def test_gauss_parse(self):
+        a = H.get_adapter("gauss")
+        for out in (json.dumps(self.GAUSS), "a notice\n" + json.dumps(self.GAUSS) + "\n"):
+            u, text = a.parse(0, out, "", lambda s: s)
+            self.assertEqual((u["i"], u["cr"], u["cw"], u["o"], u["turns"]), (9, 3, 2, 4, 3))
+            self.assertIsNone(u["tools"])
+            self.assertIsNone(u["reasoning"])
+            self.assertEqual(text, "done")
+
+    def test_gauss_parse_failures(self):
+        a = H.get_adapter("gauss")
+        good = json.dumps(self.GAUSS)
+        for rc, out in ((1, good), (0, json.dumps(dict(self.GAUSS, stopReason="error"))),
+                        (0, "not json"), (0, ""), (0, "[1]\n3")):
+            with self.subTest(rc=rc, out=out), self.assertRaises(H.RunFail) as cm:
+                a.parse(rc, out, SECRET + " boom", lambda s: s.replace(SECRET, "***"))
+            self.assertIn(f"gauss exit {rc}: *** boom", str(cm.exception))
+            self.assertNotIn(SECRET, str(cm.exception))
 
     def test_scrub_applied_to_error(self):
         try:

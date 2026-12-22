@@ -198,13 +198,13 @@ class TestNotice(Isolated):
         self.assertEqual(self.notice(), (False, []))
         self.seed(notified_at=time.time() - U.CHECK_INTERVAL - 1)
         self.assertTrue(self.notice()[0])
-        self.seed(latest_version="0.9.1")
+        self.seed(latest_version="0.98.0")
         self.assertTrue(self.notice()[0])
 
     def test_skipped_version_is_quiet_until_a_newer_one(self):
         self.seed(skipped_version="0.99.0")
         self.assertEqual(self.notice(), (False, []))
-        self.seed(latest_version="0.9.1")
+        self.seed(latest_version="0.98.0")
         self.assertTrue(self.notice()[0])
 
     def test_not_newer_is_quiet(self):
@@ -431,7 +431,7 @@ class TestAutoInstall(Isolated):
         self.assertTrue(lines[0].startswith(NOTICE))
         _, _, err = self.update(args(check=True), fetch=fake_fetch(release()))
         self.assertIn("last automatic install failed: checksum-mismatch", err)
-        self.seed(latest_version="0.9.1")
+        self.seed(latest_version="0.98.0")
         self.assertEqual(self.notice(spawn=spawn)[0], "auto")
 
     def test_unexpected_errors_are_recorded_too(self):
