@@ -190,5 +190,32 @@ class TestPrivateStorage(unittest.TestCase):
             self.assertEqual(bad.exception.name, "bad-log-keep")
 
 
+
+class TestPublishedFiles(unittest.TestCase):
+    """What a run writes on one machine is published, so nothing in it may say whose machine it was."""
+    HOME = re.compile(r"/(?:Users|home)/(?!(?:you|user|me|name|example|test|alice|bob|runner|shared)\b)[a-z][\w.-]*/", re.I)
+
+    def test_no_benchmark_file_names_a_home_folder(self):
+        seen = 0
+        for dp, _, fns in os.walk(os.path.join(REPO, "benchmarks")):
+            for name in fns:
+                seen += 1
+                with open(os.path.join(dp, name), errors="replace") as f:
+                    self.assertIsNone(self.HOME.search(f.read()), os.path.join(dp, name))
+        self.assertGreater(seen, 10)
+
+    def test_report_keeps_the_folder_out_of_its_output(self):
+        source = os.path.join(REPO, "benchmarks", "2026-12-22-harness-deepseek-short")
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copy(os.path.join(source, "rows.jsonl"), d)
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                cli.main(["report", d, "--md"])
+            self.assertNotIn(d, out.getvalue())
+            self.assertIn(d, err.getvalue())
+            with open(os.path.join(d, "summary.md")) as f:
+                self.assertNotIn(d, f.read())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -60,7 +60,8 @@ def _report_cmd(args):
         print(json.dumps(R.ST.clean(summary), indent=2))
     else:
         print(R.render(summary, md=args.md))
-    print(f"wrote {jp} and {mp}")
+    # Not on stdout: the report itself is often redirected into a file that gets published.
+    print(f"wrote {jp} and {mp}", file=sys.stderr)
 
 
 def _review_cmd(args):

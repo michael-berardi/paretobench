@@ -60,5 +60,3 @@ Verdict: **better**.
 | t6 | 2/2 | 2/2 | 2/2 |
 | t7 | 2/2 | 2/2 | 2/2 |
 | t8 | 2/2 | 2/2 | 2/2 |
-
-wrote /Users/libertydesignstudio/.cache/agent-scratch/pareto-overhaul/paretobench-release/benchmarks/2026-12-22-harness-haiku-short/summary.json and /Users/libertydesignstudio/.cache/agent-scratch/pareto-overhaul/paretobench-release/benchmarks/2026-12-22-harness-haiku-short/summary.md
