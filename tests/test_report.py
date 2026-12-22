@@ -56,6 +56,25 @@ class TestLegacyImport(unittest.TestCase):
             self.assertEqual(cm.exception.name, "no-rows")
 
 
+class TestCacheRate(unittest.TestCase):
+    """A Claude login writes the one-hour cache: a five-minute price would make every arm look cheaper than it is."""
+
+    def rows(self, cw1h):
+        return [dict(legacy_row(a, "t1", 0), cw=50, cw1h=cw1h) for a in ("cc", "sp")]
+
+    def models(self, cw):
+        return {"deepseek": dict(MODELS["deepseek"], rates={"i": 2e-6, "cr": 1e-7, "cw": cw, "o": 1e-5})}
+
+    def test_five_minute_price_for_one_hour_writes_is_refused(self):
+        with self.assertRaises(C.PBError) as cm:
+            R.summarize(self.rows(50), self.models(2.5e-6), baseline="claude-code")
+        self.assertEqual(cm.exception.name, "cache-rate-too-low")
+
+    def test_right_price_and_five_minute_writes_are_accepted(self):
+        R.summarize(self.rows(50), self.models(4e-6), baseline="claude-code")
+        R.summarize(self.rows(0), self.models(2.5e-6), baseline="claude-code")
+
+
 class TestMixingRefused(unittest.TestCase):
     def test_two_task_sets(self):
         r1 = legacy_row("dsh", "t1", 0)

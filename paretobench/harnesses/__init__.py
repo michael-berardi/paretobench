@@ -49,4 +49,5 @@ def events_of(out):
 
 
 def empty_usage():
-    return dict(i=0, cr=0, cw=0, o=0, reasoning=0, turns=0, tools=0)
+    # cw1h: the part of cw written with the one-hour lifetime, which list prices charge at twice the input price
+    return dict(i=0, cr=0, cw=0, cw1h=0, o=0, reasoning=0, turns=0, tools=0)

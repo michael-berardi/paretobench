@@ -96,6 +96,7 @@ def parse(rc, out, err, scrub):
         u["i"] += x.get("input", 0)  # uncached input
         u["cr"] += x.get("cacheRead", 0)
         u["cw"] += x.get("cacheWrite", 0)
+        u["cw1h"] += x.get("cacheWrite1h", 0) or 0
         u["o"] += x.get("output", 0)
         u["reasoning"] += x.get("reasoning", 0)
         u["turns"] += 1

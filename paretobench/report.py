@@ -81,6 +81,12 @@ def summarize(rows, models, baseline=None):
             raise C.PBError("mixed-harnesses",
                             f"model bench rows carry {len(groups)} harnesses ({', '.join(sorted(groups))}); "
                             "the model bench compares models under one harness")
+    for m in sorted({r["model"] for r in rows if r.get("cw1h")}):
+        rates = models[m]["rates"]
+        if not C.all_zero(rates) and rates["cw"] < 1.99 * rates["i"]:
+            raise C.PBError("cache-rate-too-low",
+                            f"model '{m}' has runs that wrote the one-hour cache, which list prices charge at twice the "
+                            f"input price, but rates.cw is only {rates['cw'] / rates['i']:.2f}x rates.i; set it to 2x")
     summary = {"pb_version": __version__, "bench": bench, "task_set": tsets[0],
                "rows": len(rows), "bootstrap": {"resamples": ST.BOOT_N, "seed": ST.BOOT_SEED,
                                                 "unit": "(task, rep) pairs"},

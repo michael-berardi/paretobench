@@ -57,7 +57,8 @@ def parse(rc, out, err, scrub):
     x = j["usage"]
     u = empty_usage()
     u.update(i=x.get("input_tokens", 0), cr=x.get("cache_read_input_tokens", 0),
-             cw=x.get("cache_creation_input_tokens", 0), o=x.get("output_tokens", 0),
+             cw=x.get("cache_creation_input_tokens", 0),
+             cw1h=(x.get("cache_creation") or {}).get("ephemeral_1h_input_tokens", 0), o=x.get("output_tokens", 0),
              reasoning=None, turns=j.get("num_turns"), tools=None)
     return u, j.get("result", "")
 
