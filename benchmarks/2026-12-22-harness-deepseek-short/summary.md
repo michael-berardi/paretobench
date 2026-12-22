@@ -1,16 +1,16 @@
 ParetoBench harness bench, task set 3c3185f48a7f97a0, 200 rows
 
-ParetoBench **harness** bench. Task set `3c3185f48a7f97a0`, 200 rows, pb 0.9.2. Bootstrap: 5000 resamples of (task, rep) pairs, seed 1.
+ParetoBench **harness** bench. Task set `3c3185f48a7f97a0`, 200 rows, pb 0.9.3. Bootstrap: 5000 resamples of (task, rep) pairs, seed 1.
 
 model deepseek (per-token prices of the route; DSH cannot send the gateway's session-affinity headers on a declared route, Steak Pi does)
 
 | harness | correct | Wilson 95% | uncached input | cached input (read/write) | output | cost $ | cost $/correct | list price $ | median s | p90 s | median turns | cost frontier | time frontier |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dsh | 40/40 | 0.91-1.00 | 196,047 | 1,433,856/0 | 47,212 | 0.0376 | 0.0009 | 0.0376 | 9.2 | 17.3 | 5.0 | no | no |
-| gauss | 40/40 | 0.91-1.00 | 266,008 | 1,126,144/0 | 103,760 | 0.0668 | 0.0017 | 0.0668 | 10.8 | 27.4 | 6.0 | no | no |
-| pi | 40/40 | 0.91-1.00 | 263,296 | 350,592/0 | 32,568 | 0.0273 | 0.0007 | 0.0273 | 7.7 | 15.1 | 4.0 | no | yes |
-| steak-dsh | 40/40 | 0.91-1.00 | 158,236 | 689,408/0 | 32,807 | 0.0254 | 0.0006 | 0.0254 | 7.8 | 12.4 | 4.5 | yes | no |
-| steak-pi | 40/40 | 0.91-1.00 | 223,354 | 456,576/0 | 31,278 | 0.0257 | 0.0006 | 0.0257 | 9.4 | 14.0 | 5.0 | no | no |
+| dsh | 40/40 | 0.91-1.00 | 203,186 | 1,409,024/0 | 46,626 | 0.0375 | 0.0009 | 0.0375 | 13.4 | 20.5 | 5.0 | no | no |
+| gauss | 40/40 | 0.91-1.00 | 129,741 | 283,136/0 | 28,019 | 0.0200 | 0.0005 | 0.0200 | 6.8 | 12.2 | 4.0 | yes | yes |
+| pi | 40/40 | 0.91-1.00 | 281,676 | 412,800/0 | 37,760 | 0.0308 | 0.0008 | 0.0308 | 9.6 | 19.0 | 5.0 | no | no |
+| steak-dsh | 40/40 | 0.91-1.00 | 179,032 | 790,272/0 | 36,430 | 0.0284 | 0.0007 | 0.0284 | 12.2 | 20.7 | 5.0 | no | no |
+| steak-pi | 40/40 | 0.91-1.00 | 235,886 | 514,688/0 | 32,097 | 0.0269 | 0.0007 | 0.0269 | 11.3 | 21.1 | 5.0 | no | no |
 
 | harness | pass@k | pass^k | timeouts | correct per repeat |
 |---|---|---|---|---|
@@ -20,47 +20,47 @@ model deepseek (per-token prices of the route; DSH cannot send the gateway's ses
 | steak-dsh | 1.00 (k=2) | 1.00 | 0 | r0=1.00 r1=1.00 |
 | steak-pi | 1.00 (k=2) | 1.00 | 0 | r0=1.00 r1=1.00 |
 
-gauss vs dsh, paired on 40 (task, rep) pairs; gauss cheaper in 13/40 pairs; correct 40 vs 40
+gauss vs dsh, paired on 40 (task, rep) pairs; gauss cheaper in 37/40 pairs; correct 40 vs 40
 
 | measure | gauss/dsh | 95% CI |
 |---|---|---|
-| cost $ | 1.78 | 1.27-2.52 |
-| total_input | 0.85 | 0.57-1.22 |
-| output | 2.20 | 1.56-3.19 |
-| wall_time | 1.48 | 1.15-1.92 |
+| cost $ | 0.53 | 0.41-0.67 |
+| total_input | 0.26 | 0.21-0.31 |
+| output | 0.60 | 0.44-0.78 |
+| wall_time | 0.57 | 0.50-0.64 |
 
-Verdict: **worse**.
+Verdict: **better**.
 
-pi vs dsh, paired on 40 (task, rep) pairs; pi cheaper in 33/40 pairs; correct 40 vs 40
+pi vs dsh, paired on 40 (task, rep) pairs; pi cheaper in 32/40 pairs; correct 40 vs 40
 
 | measure | pi/dsh | 95% CI |
 |---|---|---|
-| cost $ | 0.72 | 0.63-0.84 |
-| total_input | 0.38 | 0.33-0.43 |
-| output | 0.69 | 0.59-0.81 |
-| wall_time | 0.84 | 0.75-0.94 |
+| cost $ | 0.82 | 0.72-0.95 |
+| total_input | 0.43 | 0.37-0.50 |
+| output | 0.81 | 0.70-0.94 |
+| wall_time | 0.84 | 0.74-0.93 |
 
 Verdict: **better**.
 
-steak-dsh vs dsh, paired on 40 (task, rep) pairs; steak-dsh cheaper in 34/40 pairs; correct 40 vs 40
+steak-dsh vs dsh, paired on 40 (task, rep) pairs; steak-dsh cheaper in 31/40 pairs; correct 40 vs 40
 
 | measure | steak-dsh/dsh | 95% CI |
 |---|---|---|
-| cost $ | 0.67 | 0.61-0.75 |
-| total_input | 0.52 | 0.47-0.58 |
-| output | 0.69 | 0.62-0.79 |
-| wall_time | 0.82 | 0.76-0.90 |
+| cost $ | 0.76 | 0.65-0.87 |
+| total_input | 0.60 | 0.52-0.70 |
+| output | 0.78 | 0.66-0.91 |
+| wall_time | 0.94 | 0.86-1.03 |
 
 Verdict: **better**.
 
-steak-pi vs dsh, paired on 40 (task, rep) pairs; steak-pi cheaper in 36/40 pairs; correct 40 vs 40
+steak-pi vs dsh, paired on 40 (task, rep) pairs; steak-pi cheaper in 34/40 pairs; correct 40 vs 40
 
 | measure | steak-pi/dsh | 95% CI |
 |---|---|---|
-| cost $ | 0.68 | 0.60-0.77 |
-| total_input | 0.42 | 0.37-0.47 |
-| output | 0.66 | 0.59-0.74 |
-| wall_time | 0.99 | 0.91-1.07 |
+| cost $ | 0.72 | 0.60-0.86 |
+| total_input | 0.47 | 0.37-0.58 |
+| output | 0.69 | 0.60-0.78 |
+| wall_time | 0.97 | 0.89-1.07 |
 
 Verdict: **better**.
 
@@ -86,3 +86,4 @@ Verdict: **better**.
 | t6 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
 | t7 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
 | t8 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+

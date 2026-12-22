@@ -1,62 +1,63 @@
-ParetoBench harness bench, task set 3c3185f48a7f97a0, 120 rows
+ParetoBench harness bench, task set 3c3185f48a7f97a0, 180 rows
 
-ParetoBench **harness** bench. Task set `3c3185f48a7f97a0`, 120 rows, pb 0.9.2. Bootstrap: 5000 resamples of (task, rep) pairs, seed 1.
+ParetoBench **harness** bench. Task set `3c3185f48a7f97a0`, 180 rows, pb 0.9.3. Bootstrap: 5000 resamples of (task, rep) pairs, seed 1.
 
 model haiku (Claude subscription model. Stock pi has no route to it; the steak-pi arm reaches it through Steak Pi's own provider.)
 
 | harness | correct | Wilson 95% | uncached input | cached input (read/write) | output | cost $ | cost $/correct | list price $ | median s | p90 s | median turns | cost frontier | time frontier |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| claude-code | 40/40 | 0.91-1.00 | 322 | 3,945,188/175,583 | 66,463 | 0.1078 | 0.0027 | 0.1078 | 8.6 | 16.0 | 5.0 | no | no |
-| gauss | 40/40 | 0.91-1.00 | 344 | 800,098/178,251 | 62,455 | 0.0749 | 0.0019 | 0.0749 | 8.3 | 18.4 | 1.0 | no | yes |
-| steak-pi | 40/40 | 0.91-1.00 | 320 | 724,297/145,350 | 41,749 | 0.0572 | 0.0014 | 0.0572 | 11.6 | 23.9 | 3.5 | yes | no |
+| claude-code | 60/60 | 0.94-1.00 | 486 | 6,043,332/238,003 | 103,706 | 0.1599 | 0.0027 | 0.1599 | 12.4 | 20.7 | 5.0 | no | no |
+| gauss | 60/60 | 0.94-1.00 | 448 | 993,323/148,984 | 56,297 | 0.0679 | 0.0011 | 0.0679 | 8.3 | 16.7 | 1.0 | yes | yes |
+| steak-pi | 60/60 | 0.94-1.00 | 490 | 1,145,431/175,684 | 67,572 | 0.0804 | 0.0013 | 0.0804 | 38.3 | 69.4 | 3.0 | no | no |
 
 | harness | pass@k | pass^k | timeouts | correct per repeat |
 |---|---|---|---|---|
-| claude-code | 1.00 (k=2) | 1.00 | 0 | r0=1.00 r1=1.00 |
-| gauss | 1.00 (k=2) | 1.00 | 0 | r0=1.00 r1=1.00 |
-| steak-pi | 1.00 (k=2) | 1.00 | 0 | r0=1.00 r1=1.00 |
+| claude-code | 1.00 (k=3) | 1.00 | 0 | r0=1.00 r1=1.00 r2=1.00 |
+| gauss | 1.00 (k=3) | 1.00 | 0 | r0=1.00 r1=1.00 r2=1.00 |
+| steak-pi | 1.00 (k=3) | 1.00 | 0 | r0=1.00 r1=1.00 r2=1.00 |
 
-gauss vs claude-code, paired on 40 (task, rep) pairs; gauss cheaper in 34/40 pairs; correct 40 vs 40
+gauss vs claude-code, paired on 60 (task, rep) pairs; gauss cheaper in 58/60 pairs; correct 60 vs 60
 
 | measure | gauss/claude-code | 95% CI |
 |---|---|---|
-| cost $ | 0.69 | 0.60-0.78 |
-| total_input | 0.24 | 0.20-0.28 |
-| output | 0.94 | 0.84-1.06 |
-| wall_time | 1.04 | 0.96-1.14 |
+| cost $ | 0.42 | 0.34-0.52 |
+| total_input | 0.18 | 0.14-0.23 |
+| output | 0.54 | 0.47-0.63 |
+| wall_time | 0.78 | 0.73-0.85 |
 
 Verdict: **better**.
 
-steak-pi vs claude-code, paired on 40 (task, rep) pairs; steak-pi cheaper in 38/40 pairs; correct 40 vs 40
+steak-pi vs claude-code, paired on 60 (task, rep) pairs; steak-pi cheaper in 58/60 pairs; correct 60 vs 60
 
 | measure | steak-pi/claude-code | 95% CI |
 |---|---|---|
-| cost $ | 0.53 | 0.45-0.61 |
+| cost $ | 0.50 | 0.43-0.59 |
 | total_input | 0.21 | 0.18-0.25 |
-| output | 0.63 | 0.55-0.72 |
-| wall_time | 1.56 | 1.29-1.96 |
+| output | 0.65 | 0.57-0.74 |
+| wall_time | 3.30 | 2.96-3.68 |
 
 Verdict: **better**.
 
 | task | claude-code | gauss | steak-pi |
 |---|---|---|---|
-| h1 | 2/2 | 2/2 | 2/2 |
-| h10 | 2/2 | 2/2 | 2/2 |
-| h11 | 2/2 | 2/2 | 2/2 |
-| h12 | 2/2 | 2/2 | 2/2 |
-| h2 | 2/2 | 2/2 | 2/2 |
-| h3 | 2/2 | 2/2 | 2/2 |
-| h4 | 2/2 | 2/2 | 2/2 |
-| h5 | 2/2 | 2/2 | 2/2 |
-| h6 | 2/2 | 2/2 | 2/2 |
-| h7 | 2/2 | 2/2 | 2/2 |
-| h8 | 2/2 | 2/2 | 2/2 |
-| h9 | 2/2 | 2/2 | 2/2 |
-| t1 | 2/2 | 2/2 | 2/2 |
-| t2 | 2/2 | 2/2 | 2/2 |
-| t3 | 2/2 | 2/2 | 2/2 |
-| t4 | 2/2 | 2/2 | 2/2 |
-| t5 | 2/2 | 2/2 | 2/2 |
-| t6 | 2/2 | 2/2 | 2/2 |
-| t7 | 2/2 | 2/2 | 2/2 |
-| t8 | 2/2 | 2/2 | 2/2 |
+| h1 | 3/3 | 3/3 | 3/3 |
+| h10 | 3/3 | 3/3 | 3/3 |
+| h11 | 3/3 | 3/3 | 3/3 |
+| h12 | 3/3 | 3/3 | 3/3 |
+| h2 | 3/3 | 3/3 | 3/3 |
+| h3 | 3/3 | 3/3 | 3/3 |
+| h4 | 3/3 | 3/3 | 3/3 |
+| h5 | 3/3 | 3/3 | 3/3 |
+| h6 | 3/3 | 3/3 | 3/3 |
+| h7 | 3/3 | 3/3 | 3/3 |
+| h8 | 3/3 | 3/3 | 3/3 |
+| h9 | 3/3 | 3/3 | 3/3 |
+| t1 | 3/3 | 3/3 | 3/3 |
+| t2 | 3/3 | 3/3 | 3/3 |
+| t3 | 3/3 | 3/3 | 3/3 |
+| t4 | 3/3 | 3/3 | 3/3 |
+| t5 | 3/3 | 3/3 | 3/3 |
+| t6 | 3/3 | 3/3 | 3/3 |
+| t7 | 3/3 | 3/3 | 3/3 |
+| t8 | 3/3 | 3/3 | 3/3 |
+

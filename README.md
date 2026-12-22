@@ -18,21 +18,23 @@ Python 3.11+. No runtime dependencies. By [Pareto Cybernetics](https://paretocyb
 
 ## Headline results
 
-Claude Sonnet 5.5 subscription, short set, two repeats (2026-12-22). Cost is list-price estimation, not
-subscription billing; ratios compare with Claude Code, and below 1.00 is cheaper or faster.
+Claude Sonnet 5.5 subscription, short set, three repeats (2026-12-22). Cost is list-price estimation, not
+subscription billing; ratios compare with Claude Code, and below 1.00 is cheaper or faster. The computer was busy with other
+work, so read the times as rough.
 
 | Harness | Correct | Cost per run | Median time | Cost vs Claude Code (95%) | Time vs Claude Code (95%) | Cheaper in |
 |---|---|---|---|---|---|---|
-| Claude Code 2.1.354 | 40/40 | $0.0199 | 8.1 s | 1.00 | 1.00 | - |
-| Gauss 2.1.21 | 40/40 | $0.0101 | 7.9 s | 0.51 (0.45 to 0.57) | 1.03 (0.96 to 1.12) | 40/40 |
-| Steak Pi 0.54.3 | 40/40 | $0.0140 | 12.6 s | 0.70 (0.57 to 0.84) | 1.62 (1.48 to 1.77) | 33/40 |
+| Claude Code 2.1.354 | 60/60 | $0.0213 | 18.1 s | 1.00 | 1.00 | - |
+| Gauss 2.1.24 | 60/60 | $0.0088 | 15.4 s | 0.41 (0.38 to 0.44) | 0.82 (0.68 to 0.96) | 60/60 |
+| Steak Pi 0.54.4 | 60/60 | $0.0146 | 64.2 s | 0.68 (0.61 to 0.76) | 3.77 (3.07 to 4.62) | 53/60 |
 
 - Every arm solved every task: this compares cost and time, not harder-task ability.
-- **On Claude Haiku 5.5** Gauss cost 0.69 (0.60 to 0.78) and Steak Pi 0.53 (0.45 to 0.61) times as much as Claude Code.
-- **DeepSeek V4.1 Flash, against stock DeepSeek Harness:** Steak DSH cost 0.67 (0.61 to 0.75), Steak Pi 0.68 (0.60 to 0.77) and
-  stock Pi 0.72 (0.63 to 0.84). Gauss cost more, 1.78 (1.27 to 2.52), and varied a lot between runs.
-- **Corrected 2026-12-22:** version 0.9.1 said Gauss costs more than Claude Code. Those runs had loaded the operator's own
-  `CLAUDE.md` and hooks, so they were not stock. They are removed and were run again without them.
+- **On Claude Haiku 5.5** Gauss cost 0.42 (0.34 to 0.52) and Steak Pi 0.50 (0.43 to 0.59) times as much as Claude Code.
+- **DeepSeek V4.1 Flash, against stock DeepSeek Harness:** Gauss cost 0.53 (0.41 to 0.67), Steak Pi 0.72 (0.60 to 0.86), Steak DSH
+  0.76 (0.65 to 0.87) and stock Pi 0.82 (0.72 to 0.95). Gauss 2.1.21 cost 1.78 the same morning; side by side, 2.1.24
+  costs 0.37 (0.30 to 0.46) times as much as 2.1.21.
+- **Corrected in 0.9.3:** 0.9.2 charged Sonnet cache writes at the five-minute price, while every harness on a Claude login writes the
+  one-hour cache, at twice the input price. All Sonnet costs were too low; they are measured again here at the right price.
 
 All three runs: [Full results and limitations](docs/RESULTS.md) and the
 [live benchmarks page](https://paretocybernetics.com/benchmarks/).

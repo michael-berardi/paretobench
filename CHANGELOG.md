@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.3 - 2026-12-22
+
+- **Fixed: cache writes on Claude Sonnet 5.5 were charged at the wrong price.** Every harness on a Claude login writes the one-hour cache,
+  which costs twice the input price; the 0.9.2 runs were priced at the five-minute rate, so every Sonnet cost was too low. Rows now
+  record one-hour writes (`cw1h`), and `paretobench report` stops with `cache-rate-too-low` when the configured price does not fit them.
+- **Fresh published runs** on Claude Sonnet 5.5, Claude Haiku 5.5 and DeepSeek V4.1 Flash with Gauss 2.1.24 and Steak Pi 0.54.4. On Sonnet 5.5
+  Gauss cost 0.41 (0.38 to 0.44) and Steak Pi 0.68 (0.61 to 0.76) times as much as Claude Code; on Haiku 5.5 0.42 (0.34 to 0.52) and 0.50 (0.43 to 0.59).
+- **No published file names the folder of the machine it ran on.** Three summaries did; a test now checks every published file.
+
 ## 0.9.2 - 2026-12-22
 
 - **Fixed: the Claude Code and Gauss arms were not stock.** Both loaded the operator's own `CLAUDE.md` files, and Gauss on a Claude login

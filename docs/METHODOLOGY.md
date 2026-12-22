@@ -174,7 +174,7 @@ never printed, never stored in rows, never passed on a command line, and scrubbe
 ## What is recorded
 
 One JSON row per run: bench, harness, model, task, rep, correct, wall seconds, uncached input tokens,
-cache-read and cache-write tokens, output tokens, reasoning tokens, turns, tool calls, retries, error text,
+cache-read and cache-write tokens (`cw1h` is the part of the writes with the one-hour lifetime), output tokens, reasoning tokens, turns, tool calls, retries, error text,
 checker error text, harness version, pb version, task set hash, and a timestamp. Raw event streams can be
 kept with `PB_LOG_DIR`, with keys scrubbed. Result directories created by a run are 0700; rows,
 summaries and logs are 0600. Set `PB_LOG_KEEP=<n>` to keep only the newest n `.jsonl` logs there.
