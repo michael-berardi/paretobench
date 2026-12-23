@@ -6,9 +6,9 @@ model sonnet (Claude subscription model (Claude Code login). Rates are the publi
 
 | harness | correct | Wilson 95% | uncached input | cached input (read/write) | output | cost $ | cost $/correct | list price $ | median s | p90 s | median turns | cost frontier | time frontier |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| claude-code | 60/60 | 0.94-1.00 | 418 | 4,783,630/88,872 | 44,260 | 1.2773 | 0.0213 | 1.2773 | 18.1 | 32.5 | 4.0 | no | no |
-| gauss | 60/60 | 0.94-1.00 | 390 | 590,761/44,909 | 28,663 | 0.5261 | 0.0088 | 0.5261 | 15.4 | 30.6 | 1.0 | yes | yes |
-| steak-pi | 60/60 | 0.94-1.00 | 354 | 779,308/122,724 | 30,490 | 0.8744 | 0.0146 | 0.8744 | 64.2 | 174.7 | 3.0 | no | no |
+| claude-code | 60/60 | 0.94-1.00 | 426 | 4,835,530/130,337 | 43,764 | 1.4434 | 0.0241 | 1.4434 | 6.8 | 11.2 | 4.0 | no | yes |
+| gauss | 60/60 | 0.94-1.00 | 390 | 604,474/50,312 | 29,580 | 0.5583 | 0.0093 | 0.5583 | 6.9 | 9.5 | 1.0 | yes | no |
+| steak-pi | 60/60 | 0.94-1.00 | 346 | 703,948/111,298 | 29,371 | 0.8100 | 0.0135 | 0.8100 | 9.8 | 12.0 | 3.0 | no | no |
 
 | harness | pass@k | pass^k | timeouts | correct per repeat |
 |---|---|---|---|---|
@@ -20,21 +20,21 @@ gauss vs claude-code, paired on 60 (task, rep) pairs; gauss cheaper in 60/60 pai
 
 | measure | gauss/claude-code | 95% CI |
 |---|---|---|
-| cost $ | 0.41 | 0.38-0.44 |
+| cost $ | 0.39 | 0.36-0.42 |
 | total_input | 0.13 | 0.12-0.14 |
-| output | 0.65 | 0.60-0.70 |
-| wall_time | 0.82 | 0.68-0.96 |
+| output | 0.68 | 0.63-0.72 |
+| wall_time | 0.93 | 0.88-0.98 |
 
 Verdict: **better**.
 
-steak-pi vs claude-code, paired on 60 (task, rep) pairs; steak-pi cheaper in 53/60 pairs; correct 60 vs 60
+steak-pi vs claude-code, paired on 60 (task, rep) pairs; steak-pi cheaper in 57/60 pairs; correct 60 vs 60
 
 | measure | steak-pi/claude-code | 95% CI |
 |---|---|---|
-| cost $ | 0.68 | 0.61-0.76 |
-| total_input | 0.19 | 0.17-0.20 |
-| output | 0.69 | 0.62-0.77 |
-| wall_time | 3.77 | 3.07-4.62 |
+| cost $ | 0.56 | 0.49-0.63 |
+| total_input | 0.16 | 0.15-0.17 |
+| output | 0.67 | 0.61-0.74 |
+| wall_time | 1.28 | 1.18-1.39 |
 
 Verdict: **better**.
 

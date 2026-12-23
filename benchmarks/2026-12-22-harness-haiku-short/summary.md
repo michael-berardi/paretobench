@@ -6,9 +6,9 @@ model haiku (Claude subscription model. Stock pi has no route to it; the steak-p
 
 | harness | correct | Wilson 95% | uncached input | cached input (read/write) | output | cost $ | cost $/correct | list price $ | median s | p90 s | median turns | cost frontier | time frontier |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| claude-code | 60/60 | 0.94-1.00 | 486 | 6,043,332/238,003 | 103,706 | 0.1599 | 0.0027 | 0.1599 | 12.4 | 20.7 | 5.0 | no | no |
-| gauss | 60/60 | 0.94-1.00 | 448 | 993,323/148,984 | 56,297 | 0.0679 | 0.0011 | 0.0679 | 8.3 | 16.7 | 1.0 | yes | yes |
-| steak-pi | 60/60 | 0.94-1.00 | 490 | 1,145,431/175,684 | 67,572 | 0.0804 | 0.0013 | 0.0804 | 38.3 | 69.4 | 3.0 | no | no |
+| claude-code | 60/60 | 0.94-1.00 | 488 | 5,989,522/246,191 | 103,734 | 0.1610 | 0.0027 | 0.1610 | 7.6 | 16.4 | 5.0 | no | no |
+| gauss | 60/60 | 0.94-1.00 | 428 | 847,660/148,166 | 48,299 | 0.0623 | 0.0010 | 0.0623 | 5.4 | 10.1 | 1.0 | yes | yes |
+| steak-pi | 60/60 | 0.94-1.00 | 502 | 1,177,677/172,010 | 63,442 | 0.0779 | 0.0013 | 0.0779 | 11.2 | 22.8 | 3.0 | no | no |
 
 | harness | pass@k | pass^k | timeouts | correct per repeat |
 |---|---|---|---|---|
@@ -16,25 +16,25 @@ model haiku (Claude subscription model. Stock pi has no route to it; the steak-p
 | gauss | 1.00 (k=3) | 1.00 | 0 | r0=1.00 r1=1.00 r2=1.00 |
 | steak-pi | 1.00 (k=3) | 1.00 | 0 | r0=1.00 r1=1.00 r2=1.00 |
 
-gauss vs claude-code, paired on 60 (task, rep) pairs; gauss cheaper in 58/60 pairs; correct 60 vs 60
+gauss vs claude-code, paired on 60 (task, rep) pairs; gauss cheaper in 59/60 pairs; correct 60 vs 60
 
 | measure | gauss/claude-code | 95% CI |
 |---|---|---|
-| cost $ | 0.42 | 0.34-0.52 |
-| total_input | 0.18 | 0.14-0.23 |
-| output | 0.54 | 0.47-0.63 |
-| wall_time | 0.78 | 0.73-0.85 |
+| cost $ | 0.39 | 0.34-0.44 |
+| total_input | 0.16 | 0.14-0.18 |
+| output | 0.47 | 0.41-0.53 |
+| wall_time | 0.67 | 0.61-0.73 |
 
 Verdict: **better**.
 
-steak-pi vs claude-code, paired on 60 (task, rep) pairs; steak-pi cheaper in 58/60 pairs; correct 60 vs 60
+steak-pi vs claude-code, paired on 60 (task, rep) pairs; steak-pi cheaper in 60/60 pairs; correct 60 vs 60
 
 | measure | steak-pi/claude-code | 95% CI |
 |---|---|---|
-| cost $ | 0.50 | 0.43-0.59 |
-| total_input | 0.21 | 0.18-0.25 |
-| output | 0.65 | 0.57-0.74 |
-| wall_time | 3.30 | 2.96-3.68 |
+| cost $ | 0.48 | 0.42-0.55 |
+| total_input | 0.22 | 0.19-0.25 |
+| output | 0.61 | 0.54-0.68 |
+| wall_time | 1.39 | 1.27-1.51 |
 
 Verdict: **better**.
 

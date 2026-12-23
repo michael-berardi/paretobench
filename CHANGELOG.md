@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.4 - 2026-12-22
+
+- **Fresh published runs** on Claude Sonnet 5.5, Claude Haiku 5.5 and DeepSeek V4.1 Flash with Gauss 2.1.26, Steak Pi 0.54.5 and Claude Code 2.1.356.
+  Against Claude Code, Gauss cost 0.39 (0.36 to 0.42) times as much on Sonnet 5.5 and 0.39 (0.34 to 0.44) on Haiku 5.5, Steak Pi 0.56 (0.49 to 0.63) and
+  0.48 (0.42 to 0.55). Against stock DeepSeek Harness on DeepSeek V4.1 Flash, Gauss cost 0.44 (0.37 to 0.51) times as much.
+- **Better times.** The earlier runs of this day shared the Mac with heavy work, which probably slowed Steak Pi most. On a quieter Mac all harnesses are
+  much closer: on Sonnet 5.5 the median run takes 6.8 s in Claude Code, 6.9 s in Gauss and 9.8 s in Steak Pi.
+
 ## 0.9.3 - 2026-12-22
 
 - **Fixed: cache writes on Claude Sonnet 5.5 were charged at the wrong price.** Every harness on a Claude login writes the one-hour cache,

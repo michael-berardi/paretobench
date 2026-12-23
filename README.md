@@ -14,13 +14,13 @@ Every agent gets the same tasks and a fresh copy of the files. Hidden tests deci
 
 | | Correct | Cost per task | Typical time |
 |---|---:|---:|---:|
-| Claude Code 2.1.354 | 60 of 60 | $0.0213 | 18.1 s |
-| Gauss 2.1.24 | 60 of 60 | $0.0088 | 15.4 s |
-| Steak Pi 0.54.4 | 60 of 60 | $0.0146 | 64.2 s |
+| Claude Code 2.1.356 | 60 of 60 | $0.0241 | 6.8 s |
+| Gauss 2.1.26 | 60 of 60 | $0.0093 | 6.9 s |
+| Steak Pi 0.54.5 | 60 of 60 | $0.0135 | 9.8 s |
 
 - We make Gauss and Steak Pi, so check the [raw data](benchmarks) and run it yourself.
 - Every agent solved every task. This compares cost and speed, not skill on hard problems.
-- Costs are list prices for the tokens used, not a bill. The computer was busy, so the times are rough.
+- Costs are list prices for the tokens used, not a bill. Times on one Mac are rough.
 
 [Results for other models, and how sure we are](docs/RESULTS.md)
 
