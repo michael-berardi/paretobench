@@ -4,6 +4,8 @@ ParetoBench shows which coding agent, or which AI model, gets the same work done
 
 [Live results](https://paretocybernetics.com/benchmarks/) · [Method](docs/METHODOLOGY.md) · [All results](docs/RESULTS.md) · [Guide](docs/guide.md) · [Changelog](CHANGELOG.md)
 
+The price of a model does not tell you what a job will cost. In the test below, one agent cost more than twice as much as another for the same correct work.
+
 Every agent gets the same tasks and a fresh copy of the files. Hidden tests decide whether the work is correct. You can compare several agents on one model, or several models in one agent.
 
 ## Latest results
