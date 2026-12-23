@@ -1,0 +1,147 @@
+# ParetoBench guide
+
+The details behind the [README](../README.md).
+
+## Install
+
+macOS and Linux:
+
+```sh
+curl -fsSL https://github.com/michael-berardi/paretobench/releases/latest/download/install.sh | sh
+```
+
+Windows (PowerShell 5.1 or 7):
+
+```powershell
+irm https://github.com/michael-berardi/paretobench/releases/latest/download/install.ps1 | iex
+```
+
+Requires Python 3.11+. Downloads the bundle and verifies its SHA-256, installs `paretobench`
+and `pb` in `~/.local/bin` (Windows: `%LOCALAPPDATA%\ParetoBench\bin`), and seeds
+`~/.config/paretobench/models.json` if absent. Edit that config before benchmarking.
+The bundle lives in `~/.paretobench/app` (Windows: `%LOCALAPPDATA%\ParetoBench\app`).
+No sudo or venv. Update with `paretobench update` or by re-running the installer; your
+config is kept. To uninstall, remove the bundle, shims, `~/.config/paretobench` and the
+update cache ([paths](updates.md#files-and-uninstall)). [Installer details and overrides](../scripts/install.sh).
+
+### From source
+
+From a checkout, `./pb` needs no install. `pip install .` installs the console script only;
+set `PARETOBENCH_TASKS` to the checkout’s `tasks/` directory to use its task sets.
+
+## First use
+
+After installing, run the offline checks. They do not call a model:
+
+```sh
+paretobench validate
+paretobench selftest
+paretobench selftest --task-set long-v1
+```
+
+From a fresh checkout, use `./pb` instead of `paretobench`. Validate the example config with
+`PARETOBENCH_CONFIG=configs/models.example.json ./pb validate`; no local config is seeded
+until you run the installer.
+
+Edit the seeded models config with your routes and rates, install the harnesses you want
+to compare, then run `paretobench doctor`. Benchmark commands below **call models and may
+incur charges**; replace the example model keys with keys from your config:
+
+```sh
+paretobench harness --model example-paid --harnesses pi,steak-pi --reps 3 --par 2 --out runs/run1
+paretobench report runs/run1 --md
+paretobench model --harness steak-pi --models example-flat,example-paid --reps 3 --par 2 --out runs/run2
+paretobench report runs/run2 --md
+```
+
+## Review bench
+
+`paretobench review` measures a different question: does a reviewer invent bugs in a
+correct change, and does it still find the real bug in a broken one? The `review-v1`
+task set has 33 small changes in Python, JavaScript and Go. Every arm gets the same
+neutral prompt, read-only file tools and a fresh random workspace. The reply must
+end with `VERDICT: clean` or `VERDICT: bug <path>:<line>`; the answer file is never
+shown to the reviewer. Each case runs three times by default.
+
+```sh
+paretobench review --validate
+paretobench review --dry-run                 # offline grading of recorded replies
+paretobench review --model example-flat --harness pi --reps 3 --par 2 --out runs/review
+paretobench review --report runs/review      # re-grade and print the table
+```
+
+Use `--model-id provider/model` instead of `--model KEY` to try a model without a
+config entry; that arm reports tokens, not dollars. The table gives false-alarm rate,
+hit rate, no-verdict, wrong location, flips and usage per arm. With exactly two arms
+it also states the two-sided rule: fewer false alarms **and** a hit rate not lower.
+Fewer than three runs per case is labelled `noise`. Corpus attribution and the cases
+corrected from the source corpus are in `tasks/review-v1/README.md`.
+
+## Published results and task sets
+
+[Published tables and limitations](RESULTS.md) link to the unchanged raw rows and
+summaries in [benchmarks/](../benchmarks). These are historical runs, not current rankings.
+`report DIR` writes `summary.json` and `summary.md` into DIR; copy published rows to a
+scratch directory before generating a new report.
+
+- `short` (default): 20 small Python tasks, mainly measuring overhead and reliability.
+- `long-v1`: eleven multi-step tasks on a seeded multi-package Python fixture. Select with
+  `--task-set long-v1` on `harness`, `model`, `validate` or `selftest`. Default hard budgets
+  are 30 minutes per task, 60 for L6. The pilot passed every task in every arm, so it did
+  not establish quality discrimination. Later exploratory long-set results are published;
+  they do not establish that the admission gate passed.
+
+Nine adapters: `pi`, `steak-pi`, `claude-code`, `dsh`, `steak-dsh`, `codex`,
+`steak-pi-lean`, `steak-dsh-long`, `gauss`. A model's `harnesses` list controls availability.
+Subscription Codex needs a bridge you supply; none is shipped. Exact commands, adapter
+requirements, task definitions and statistical limits are in [the methodology](METHODOLOGY.md).
+
+## Configuration
+
+No machine-specific path or secret lives in this repo.
+
+- `configs/models.example.json` documents the models schema with placeholder routes.
+- The real file is `$PARETOBENCH_CONFIG` or `~/.config/paretobench/models.json`: per model, a `harnesses`
+  list, per-harness settings (`pi` model args, optional `steak_pi_extra`, `claude` args, a `dsh` route,
+  `key.auth`/`key.env`) and one `rates` table applied to every harness.
+- Executables come from env with PATH defaults: `PB_PI_BIN`, `PB_DSH_BIN`, `PB_CLAUDE_BIN`, `PB_CODEX_BIN`, `PB_GAUSS_BIN`,
+  `PB_CODEX_BRIDGE` (only for the codex arm on a Claude Code subscription model: a bridge script you supply, see
+  docs/METHODOLOGY.md; unset stops that arm with `codex-bridge-unset`),
+  `PB_STEAK_PI_PACKAGE` (the Steak Pi package dir), `PB_STEAK_DSH_PATCH` (the bundle's cordis.patch.yml),
+  `PB_PI_AGENT_DIR` (where auth.json/models.json are read; default `~/.pi/agent`).
+- `~/.config/paretobench/env` (KEY=VALUE lines) is loaded by the CLI when present, so machine paths stay
+  out of the repo and out of your shell history.
+
+- **Local models.** A model entry may carry `"serve": {"start": [argv], "stop": [argv], "timeout": seconds}`: the
+  runner runs `start` (bounded by `timeout`, default 600 s) before that model's rows and `stop` after them, and also on
+  a failed start, Ctrl-C or SIGTERM. Hosted models run first; then each served model runs as one block (every harness
+  on it shares the server and interleaves inside the block), since one machine holds one model server at a time. A
+  failed start or stop ends the run with `serve-failed` and the command's last output; two or more served models need a
+  `stop` each (`serve-stop-missing`). Served rows carry `"served": true`. With Steak Pi's local manager the commands
+  are `steak-pi local start <id>` and `steak-pi local stop`; point the entry's `pi` args at `local/<id>` and set every
+  rate to 0.
+
+Keys are read from the Pi agent auth store at run time, passed only via the child environment, never
+printed, stored or put on a command line, and scrubbed from raw logs (`PB_LOG_DIR`).
+
+## What a run does
+
+Fresh fixture per run. Private per-process work dir removed on exit. Hard timeout that kills the whole
+child process group. Balanced entry order per (rep, task). One warm-up per lane; an arm whose every
+warm-up fails aborts with a named error. Resume from existing rows. Rate-limit retries (30 s then 90 s,
+at most 2). Failures stay in the sample as incorrect runs. See [docs/METHODOLOGY.md](METHODOLOGY.md)
+for the full method, the exact commands per harness, the statistics and the limits.
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+Covers the statistics (bootstrap determinism, Wilson, sign test, frontier, verdict rule, pass@k, timeouts, per-repeat
+correct), the long set (deterministic generator, every reference passes, every untouched fixture fails, a runner run
+through scripted agents), the review bench (corpus and patch validation, verdict extraction, report math, the offline
+dry run and a scripted live run with resume and a process-group timeout), legacy row
+import, task-set mixing refusal, config validation, command construction for all nine harnesses with
+fake executables (keys never in argv), resume, stop cleanup with a fake slow harness, and the update
+check, notice and verified install against a fake release (no network).
