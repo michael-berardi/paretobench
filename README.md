@@ -10,13 +10,13 @@ Every agent gets the same tasks and a fresh copy of the files. Hidden tests deci
 
 ## Latest results
 
-20 small coding tasks, three times each, on Claude Sonnet 5.5. Measured on December 22, 2026.
+20 small coding tasks, three times each, on Claude Sonnet 5.6. Measured on December 23, 2026.
 
 | | Correct | Cost per task | Typical time |
 |---|---:|---:|---:|
-| Claude Code 2.1.356 | 60 of 60 | $0.0241 | 6.8 s |
-| Gauss 2.1.26 | 60 of 60 | $0.0093 | 6.9 s |
-| Steak Pi 0.54.5 | 60 of 60 | $0.0135 | 9.8 s |
+| Claude Code 2.1.357 | 60 of 60 | $0.0257 | 6.4 s |
+| Gauss 2.1.27 | 60 of 60 | $0.0124 | 4.9 s |
+| Steak Pi 0.54.7 | 60 of 60 | $0.0148 | 8.8 s |
 
 - We make Gauss and Steak Pi, so check the [raw data](benchmarks) and run it yourself.
 - Every agent solved every task. This compares cost and speed, not skill on hard problems.

@@ -107,7 +107,7 @@ class TestOfflineCommandsMakeNoNetworkCall(unittest.TestCase):
     def test_offline_cli_commands_never_open_a_socket(self):
         rows_dir = tempfile.mkdtemp(prefix="pb-privacy-rows-")
         self.addCleanup(shutil.rmtree, rows_dir, True)
-        published = os.path.join(REPO, "benchmarks", "2026-12-22-harness-sonnet-short", "rows.jsonl")
+        published = os.path.join(REPO, "benchmarks", "2026-12-23-harness-sonnet-short", "rows.jsonl")
         with open(published) as src:
             row = json.loads(src.readline())
         row["model"] = "example-flat"  # the shipped example config supplies its rates
@@ -205,7 +205,7 @@ class TestPublishedFiles(unittest.TestCase):
         self.assertGreater(seen, 10)
 
     def test_report_keeps_the_folder_out_of_its_output(self):
-        source = os.path.join(REPO, "benchmarks", "2026-12-22-harness-deepseek-short")
+        source = os.path.join(REPO, "benchmarks", "2026-12-23-harness-deepseek-short")
         with tempfile.TemporaryDirectory() as d:
             shutil.copy(os.path.join(source, "rows.jsonl"), d)
             out, err = io.StringIO(), io.StringIO()

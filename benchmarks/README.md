@@ -1,6 +1,6 @@
 # Published results
 
-One folder per dated run, for example `2026-12-22-harness-sonnet-short/`. Each folder holds the raw rows
+One folder per dated run, for example `2026-12-23-harness-sonnet-short/`. Each folder holds the raw rows
 (`rows.jsonl`, or the imported legacy file) plus `summary.json` and `summary.md` written by
 `paretobench report`.
 
