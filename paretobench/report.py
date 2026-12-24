@@ -51,6 +51,18 @@ def normalize(rows):
     return out
 
 
+def with_recorded_models(rows, models, dir_path):
+    """Models that have left the config keep the rates their results were reported with (summary.json beside the rows)."""
+    gone = {r.get("model") for r in rows} - set(models)
+    try:
+        with open(os.path.join(dir_path, "summary.json")) as f:
+            groups = json.load(f)["groups"]
+    except (OSError, ValueError, KeyError):
+        return models
+    return {**models, **{m: {"rates": groups[m]["rates"], "note": groups[m].get("note", "")} for m in gone
+                         if m in groups and set(C.TOKEN_KEYS) <= set(groups[m].get("rates") or {})}}
+
+
 def summarize(rows, models, baseline=None):
     """Pure summary construction. Raises PBError on mixed task sets or unknown models."""
     rows = normalize(rows)
@@ -89,7 +101,7 @@ def summarize(rows, models, baseline=None):
                             f"input price, but rates.cw is only {rates['cw'] / rates['i']:.2f}x rates.i; set it to 2x")
     summary = {"pb_version": __version__, "bench": bench, "task_set": tsets[0],
                "rows": len(rows), "bootstrap": {"resamples": ST.BOOT_N, "seed": ST.BOOT_SEED,
-                                                "unit": "(task, rep) pairs"},
+                                                "unit": "tasks, with all their repeats"},
                "groups": {}}
     for gkey, rs in sorted(groups.items()):
         if bench == "harness":
@@ -151,6 +163,7 @@ def summarize(rows, models, baseline=None):
         summary["groups"][gkey] = {
             "rates": rates, "metric": label, "note": note,
             "baseline": base, "entries": per_entry, "vs_baseline": vs, "per_task": per_task,
+            "separating_tasks": ST.separating_tasks(rows_by_entry),
         }
     return summary
 
@@ -174,7 +187,7 @@ def _reliability(s):
         return None
     reps = " ".join(f"r{rep}={_fmt(v)}" for rep, v in (s.get("per_rep_correct") or {}).items())
     return (f"pass@{pk['k']} {_fmt(pk['pass_any'])}  pass^{pk['k']} {_fmt(pk['pass_all'])}  "
-            f"timeouts {s.get('timeouts', 0)}  correct per repeat: {reps or '-'}")
+            f"timeouts {s.get('timeouts', 0)}  harness errors {(s.get('failures') or {}).get('error', '-')}  correct per repeat: {reps or '-'}")
 
 
 def render(summary, md=False):
@@ -189,7 +202,7 @@ def render(summary, md=False):
         out.append(f"ParetoBench **{bench}** bench. Task set `{summary['task_set']}`, "
                    f"{summary['rows']} rows, pb {summary['pb_version']}. "
                    f"Bootstrap: {summary['bootstrap']['resamples']} resamples of "
-                   f"(task, rep) pairs, seed {summary['bootstrap']['seed']}.")
+                   f"tasks with all their repeats, seed {summary['bootstrap']['seed']}.")
     for gkey, ms in summary["groups"].items():
         label = ms["metric"]
         entries = list(ms["entries"])
@@ -232,8 +245,8 @@ def render(summary, md=False):
                     out.append(f"{'':14}{rel}")
         if md and any(ms["entries"][a].get("pass_at_k") for a in entries):
             out.append("")
-            out.append(f"| {entry_word} | pass@k | pass^k | timeouts | correct per repeat |")
-            out.append("|---|---|---|---|---|")
+            out.append(f"| {entry_word} | pass@k | pass^k | timeouts | harness errors | correct per repeat |")
+            out.append("|---|---|---|---|---|---|")
             for a in entries:
                 s = ms["entries"][a]
                 pk = s.get("pass_at_k")
@@ -241,14 +254,14 @@ def render(summary, md=False):
                     continue
                 reps = " ".join(f"r{rep}={_fmt(v)}" for rep, v in (s.get("per_rep_correct") or {}).items())
                 out.append(f"| {a} | {_fmt(pk['pass_any'])} (k={pk['k']}) | {_fmt(pk['pass_all'])} | "
-                           f"{s.get('timeouts', 0)} | {reps or '-'} |")
+                           f"{s.get('timeouts', 0)} | {(s.get('failures') or {}).get('error', '-')} | {reps or '-'} |")
         for a, e in ms["vs_baseline"].items():
             ca, cb = e["correct"]
             p = e["sign_test_p"]
             out.append("")
             head = (f"{a} vs {base}, paired on {e['pairs']} (task, rep) pairs; "
-                    f"{a} cheaper in {e['cost_wins']}/{e['pairs']} pairs; "
-                    f"correct {ca} vs {cb}" + (f", exact sign test p={_fmt(p, 4)}" if p is not None else ""))
+                    f"{a} cheaper in {e['cost_wins']}/{e['priced_pairs']} pairs; "
+                    f"correct {ca} vs {cb}" + (f", exact test p={_fmt(p, 4)}" if p is not None else ""))
             out.append(head)
             if md:
                 out.append("")
@@ -266,6 +279,16 @@ def render(summary, md=False):
                     nm = label if name == "cost" else name
                     out.append(f"    {nm:15} {_fmt(r['ratio'])}  (95% CI {_fmt(r['ci95'][0])}-{_fmt(r['ci95'][1])})")
                 out.append(f"    verdict: {e['verdict']}")
+        unknown = [f"{a} {ms['entries'][a]['no_usage']}" for a in entries if ms["entries"][a].get("no_usage")]
+        if unknown:
+            out.append("")
+            out.append(("" if md else "  ") + f"Runs that failed without a usage record: {', '.join(unknown)}. Their cost is unknown: "
+                       "it is missing from the totals, and the ratios of cost and tokens leave these pairs out.")
+        if "separating_tasks" in ms and len(entries) > 1:
+            sep = ms["separating_tasks"]
+            out.append("")
+            out.append(("" if md else "  ") + (f"Tasks on which the entries differ in correctness: {len(sep)} of {len(ms['per_task'])}"
+                       + (f" ({', '.join(sep)})." if sep else ". This run compares cost and time; it says nothing about ability.")))
         if md:
             out.append("")
             out.append("| task | " + " | ".join(entries) + " |")

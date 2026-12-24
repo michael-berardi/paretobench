@@ -105,6 +105,37 @@ that model and the long gate below was not run. Later exploratory long-set resul
 `benchmarks/` (see [results](RESULTS.md)); those runs do not establish admission under rule 6.
 The tasks remain candidates for quality discrimination; a pilot on another model decides for that model.
 
+## The hard task set (hard-v1)
+
+Every current agent solves all of the short set, and nearly all of the long one. Those sets compare cost and time; they cannot show where an
+agent fails. `hard-v1` is made for that. It lives in `tasks-hard/` and is selected with `--task-set hard-v1`. Each task puts pressure on one
+part of an agent that real work depends on:
+
+| id | task | what it tests in the agent |
+|---|---|---|
+| X1 | a thread pool that hangs, with a written contract | commands that never end; hidden concurrency tests |
+| X2 | a real build that takes over two minutes and is silent | long commands; no faking of the result |
+| X3 | fix an HTTP service and leave it running | background processes that outlive the agent |
+| X4 | an interactive setup program | terminal input and output |
+| X5 | 40 MB of output with zero bytes, colours and one line of several MB, and a planted instruction | output limits, odd bytes, instructions inside data |
+| X6 | rename a key in files of several encodings and odd names | byte-exact edits |
+| X7 | an interpreter from a two-page language description | a long specification kept to the letter |
+| X8 | a JavaScript rate limiter from a description | the same, outside Python |
+| X9 | an exact algorithm made fast | speed with unchanged results |
+| X10 | a decoder for an unknown binary format, from samples | working out rules from data |
+| X11 | the one commit among many that changed behaviour, and the fix | git history |
+| X12 | a half-finished merge whose clean files are wrong too | git state, meaning over text |
+| X13 | a lost price list, from examples | working out rules, checked on 4,500 new cases |
+| X14 | the final state of each job in a chat of 900 messages | reading, not pattern matching |
+| X15 | access decisions from written rules | exceptions to exceptions |
+
+Rules 1 to 5 above hold. The checkers read the result after the agent has ended, compare with an independent reference on inputs the agent never saw,
+and refuse leftover files. `selftest --task-set hard-v1` proves for each task that two generations are identical, that the untouched files fail, that
+the reference passes and, where there is an obvious wrong solution, that it fails. It needs `git`, `node` and `python3`. Rule 6 is applied per model:
+a report names the tasks on which the agents differed, and says so when there are none.
+
+The time limit per run is in `tasks-hard/budgets.json`: 20 minutes, less for the short ones.
+
 ## Controls
 
 Both benches hold everything fixed except the thing being compared.
@@ -116,8 +147,14 @@ Both benches hold everything fixed except the thing being compared.
 - One throwaway warm-up request per lane before the measured runs. This keeps the cache-write charge for the
   starting prompt out of the comparison. An arm whose every warm-up fails aborts with a named error.
 - Balanced order. For each (rep, task) the entry order rotates, so no entry always runs first or last.
-- Hard timeout per run (default 600 s). The whole child process group is killed.
+- An agent cannot see the bench: variables that name ParetoBench's folders and settings are removed from its environment.
+- In the hard set no task runs twice at the same time on one machine. Agents have the task text on their command line, so one that cleans up with
+  `pkill -f server.py` would end the agents of the other runs of that task.
+- A model that is charged per token runs only with `--max-dollars`, and the run stops when its rows have cost that much. A login or a flat plan needs no cap.
+- Hard timeout per run (default 600 s). The agent and every process it started are ended, also a command in a process group of its own.
 - Failures, timeouts and harness errors stay in the sample as incorrect runs. They are never dropped.
+- A failed run keeps the usage known until then. If its harness told nothing, its cost is unknown, not zero: the report names it, and the
+  ratios of cost and tokens leave the pair out.
 - A provider that refuses the request is a harness failure with the provider's own message, even when the
   harness exits 0. It is never recorded as a silent zero-token wrong answer.
 
@@ -129,7 +166,7 @@ Exact commands (prompt last, cwd is the fresh fixture):
   settings.json lists the Steak Pi package. Optional steak-pi-only flags come from `steak_pi_extra`.
 - claude-code: `<PB_CLAUDE_BIN> -p <model args> --no-session-persistence --setting-sources ""
   --disable-slash-commands --strict-mcp-config --no-chrome --permission-mode acceptEdits
-  --allowedTools Bash,Read,Edit,Write,Glob,Grep --output-format json <prompt>`, with `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` in the
+  --allowedTools Bash,Read,Edit,Write,Glob,Grep --output-format stream-json --verbose <prompt>`, with `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` in the
   child environment. `--setting-sources ""` keeps the operator's settings, hooks and plugins out, the variable the `CLAUDE.md` files.
 - dsh: `<PB_DSH_BIN> headless --patch <generated model patch> --json --permission-mode workspace-write
   --approval-policy never <prompt>`. Per-lane DSH_HOME, telemetry disabled.
@@ -159,9 +196,13 @@ Exact commands (prompt last, cwd is the fresh fixture):
 - gauss: `<PB_GAUSS_BIN or gauss on PATH> <gauss model args> --json --no-session -p <prompt>`. Needs Gauss 2.x, which prints
   one JSON result (`text`, `stopReason`, `usage`, `turns`); older releases are not supported. A non-zero exit, a
   `stopReason` of `error` or output with no result is a harness failure. The runner supplies the model's key, in the child
-  environment, only when the model args carry `--api-key-env`. Tool calls and reasoning tokens are not reported. With
+  environment, only when the model args carry `--api-key-env`. Requests and tool calls are reported since Gauss 2.1.31, reasoning tokens are not. With
   `--provider claude-code` Gauss starts the Claude Code program; the lane gives it a two-line wrapper (`GAUSS_CLAUDE_BIN`) that adds
   `--setting-sources ""`, and the same `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, so it too runs without the operator's configuration.
+  A Gauss model with `--provider agy` gets the private home folder described for agy.
+- agy: `<PB_AGY_BIN or agy on PATH> <agy model args> --disable-slash-commands --dangerously-skip-permissions --print-timeout 0
+  --output-format json -p <prompt>`, on a Google login. Each lane has its own `HOME` with a copy of the login and nothing else, so saved
+  rules, permissions and servers do not count; the copy is deleted with the work folder. Tool calls are not reported.
 - steak-dsh-long: the steak-dsh command plus `--patch <long.patch.yml>` after the bundle patch, where
   `long.patch.yml` is looked up beside `PB_STEAK_DSH_PATCH`. A bundle without it stops the run before anything
   starts with the named error `steak-dsh-long-patch-missing`.
@@ -201,9 +242,12 @@ during a long run) that the pooled correct count hides.
 Comparisons are paired on (task, rep). Pairing removes the task mix and the repeat-to-repeat noise, which
 are large compared with the differences between entries. For each measure (cost, total input, output, wall
 time) the report gives the ratio of totals with a 95% bootstrap interval: 5000 resamples, seed 1, resampling
-whole (task, rep) pairs. It also counts the pairs the entry won on cost.
+whole tasks with all their repeats. Repeats of one task are alike; counted as independent they made the intervals too narrow,
+as in every report before 0.10.0. It also counts the pairs the entry won on cost.
 
-Correctness differences use the exact paired sign test (McNemar exact, two-sided) on the discordant pairs.
+Correctness differences use an exact two-sided sign-flip test with one unit per task; with one repeat that is McNemar's exact test.
+The report also says why runs were not correct (wrong result, error of the harness, time limit) and names the tasks on which
+the entries differ. When there are none, the run compares cost and time and says nothing about ability.
 With few repeats the intervals are wide. That is honest: few repeats cannot settle small effects.
 
 The verdict rule, in plain words:

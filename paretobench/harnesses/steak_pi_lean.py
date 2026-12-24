@@ -12,6 +12,7 @@ LEAN = ["--exclude-tools", "ultraterm_subagents,ultraterm_hub,todo"]
 LEAN_ENV = {"STEAK_PI_WORK_RULES_BRIEF": "1"}
 
 parse = steak_pi.parse
+partial = steak_pi.partial
 after_run = steak_pi.after_run
 setup_lane = steak_pi.setup_lane
 validate = steak_pi.validate

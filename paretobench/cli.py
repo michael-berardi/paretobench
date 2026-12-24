@@ -19,6 +19,16 @@ from . import updates as U
 from . import harnesses as H
 
 
+def _paid_guard(models, keys, cap):
+    """Runs on a per-token route cost real money, so they need a spending cap that the caller names."""
+    paid = [k for k in keys if C.is_paid(models.get(k))]
+    if paid and cap is None:
+        raise C.PBError("paid-route", f"model {', '.join(paid)} is charged per token. Use a model on a login or a flat plan, "
+                                      "or give --max-dollars N: the run stops when its rows have cost that much")
+    if cap is not None and not cap > 0:
+        raise C.PBError("bad-max-dollars", "--max-dollars must be more than 0")
+
+
 def _harness_cmd(args):
     models = C.load_models()
     ex = C.resolve_executables()
@@ -35,10 +45,12 @@ def _harness_cmd(args):
             raise C.PBError("bad-variant", f"variant name '{name}' collides with an existing harness")
         variants[name] = (base, os.path.abspath(os.path.expanduser(path)))
     tasks = [t.strip() for t in args.tasks.split(",")] if args.tasks else None
+    _paid_guard(models, [args.model], args.max_dollars)
     entries = RUN.build_entries("harness", models, ex, model=args.model,
                                 harness_names=names, variants=variants)
     RUN.run_bench("harness", entries, args.reps, args.par, args.out,
-                  task_names=tasks, timeout=args.timeout, ex=ex, task_set=args.task_set)
+                  task_names=tasks, timeout=args.timeout, ex=ex, task_set=args.task_set,
+                  max_dollars=args.max_dollars)
 
 
 def _model_cmd(args):
@@ -46,14 +58,16 @@ def _model_cmd(args):
     ex = C.resolve_executables()
     keys = [a.strip() for a in args.models.split(",") if a.strip()]
     tasks = [t.strip() for t in args.tasks.split(",")] if args.tasks else None
+    _paid_guard(models, keys, args.max_dollars)
     entries = RUN.build_entries("model", models, ex, harness=args.harness, model_keys=keys)
     RUN.run_bench("model", entries, args.reps, args.par, args.out,
-                  task_names=tasks, timeout=args.timeout, ex=ex, task_set=args.task_set)
+                  task_names=tasks, timeout=args.timeout, ex=ex, task_set=args.task_set,
+                  max_dollars=args.max_dollars)
 
 
 def _report_cmd(args):
     rows, dir_path = R.load_rows(args.dir)
-    models = C.load_models()
+    models = R.with_recorded_models(rows, C.load_models(), dir_path)
     summary = R.summarize(rows, models, baseline=args.baseline)
     jp, mp = R.write_reports(summary, dir_path)
     if args.json:
@@ -101,6 +115,8 @@ def _review_cmd(args):
     if args.reps < 1 or args.par < 1:
         raise C.PBError("bad-review-args", "--reps and --par must be at least 1")
     models = {} if args.model_id else C.load_models()
+    if args.model:
+        _paid_guard(models, [args.model], None)
     cases = [c.strip() for c in args.cases.split(",") if c.strip()] if args.cases else None
     RR.run(models, C.resolve_executables(), args.harness, args.model, args.model_id,
            args.reps, args.par, args.out, case_ids=cases, timeout=args.timeout,
@@ -116,6 +132,9 @@ def _selftest_cmd(args):
         print(f"ok review corpus: {counts['cases']} cases; dry run on {len(graded)} recorded verdicts")
         print(RV.render(summary))
         return 0
+    if args.task_set == "hard-v1":
+        from . import selftest_hard
+        return selftest_hard.run(args.task_set)
     if args.task_set and args.task_set != C.DEFAULT_TASK_SET:
         from . import selftest_long
         return selftest_long.run(args.task_set)
@@ -258,6 +277,9 @@ def _validate_cmd(args):
     return 0
 
 
+PAID = "needed for a model that is charged per token: the run stops when its rows have cost this much"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="paretobench",
                                  description="ParetoBench: one benchmark, two benches (harness and model).")
@@ -274,9 +296,10 @@ def main(argv=None):
     p.add_argument("--timeout", type=int, default=None,
                    help="hard per-run timeout, seconds (default: the task set's budgets.json, else 600)")
     p.add_argument("--task-set", default=C.DEFAULT_TASK_SET, choices=list(C.HARNESS_TASK_SETS),
-                   help="task set: short (default, 20 tasks) or long-v1 (11 long multi-step tasks)")
+                   help="task set: short (default, 20 tasks), long-v1 (11 long multi-step tasks) or hard-v1 (15 hard tasks)")
     p.add_argument("--variant", action="append", default=[], metavar="NAME=HARNESS:PATCH",
                    help="extra ablation arm: dsh-family harness plus this patch (repeatable)")
+    p.add_argument("--max-dollars", type=float, default=None, help=PAID)
     p.set_defaults(fn=_harness_cmd)
 
     p = sub.add_parser("model", help="one harness across models")
@@ -288,6 +311,7 @@ def main(argv=None):
     p.add_argument("--tasks")
     p.add_argument("--timeout", type=int, default=None)
     p.add_argument("--task-set", default=C.DEFAULT_TASK_SET, choices=list(C.HARNESS_TASK_SETS))
+    p.add_argument("--max-dollars", type=float, default=None, help=PAID)
     p.set_defaults(fn=_model_cmd)
 
     p = sub.add_parser("review", help="review bench: invented bugs on clean changes vs hits on real ones")

@@ -388,6 +388,43 @@ RUN.run_bench("harness", entries, 1, 1, {out!r}, task_names=["t3"], timeout=300,
                         pass
 
 
+class TestKillTree(unittest.TestCase):
+    """A shell command of an agent has a process group of its own; it must not outlive the run."""
+
+    def gone(self, pid):
+        deadline = time.time() + 10
+        while time.time() < deadline:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                return True
+            time.sleep(0.05)
+        os.kill(pid, signal.SIGKILL)
+        return False
+
+    def test_ends_a_command_in_its_own_group(self):
+        agent = subprocess.Popen([sys.executable, "-c", "import subprocess,time\n"
+                                  "print(subprocess.Popen(['sleep','300'],start_new_session=True).pid,flush=True); time.sleep(300)"],
+                                 stdout=subprocess.PIPE, text=True, start_new_session=True)
+        self.addCleanup(agent.stdout.close)
+        command = int(agent.stdout.readline())
+        RUN.kill_tree(agent.pid)
+        agent.wait(timeout=10)
+        self.assertTrue(self.gone(command), "the command outlived the agent")
+
+    def test_ends_what_names_the_folder_and_nothing_else(self):
+        with tempfile.TemporaryDirectory() as folder:
+            named, other = (subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)", arg]) for arg in (folder + "/x", "elsewhere"))
+            try:
+                RUN.kill_tree(naming=folder)
+                self.assertEqual(named.wait(timeout=10), -signal.SIGKILL)
+                self.assertIsNone(other.poll())
+            finally:
+                for p in (named, other):
+                    p.kill()
+                    p.wait()
+
+
 class TestServe(RunnerTestBase):
     """A model with a serve block (a local model server) is started before its rows and stopped after them."""
 

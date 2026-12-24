@@ -4,14 +4,14 @@
 
 ## Results, 2026-12-23: Gauss, Steak Pi, Steak DSH and Claude Code on three models
 
-Three harness runs on the short set (20 tasks; three repeats on the Claude models, two on DeepSeek), paired on task and repeat, on
-Claude Code 2.1.357, Gauss 2.1.27, Steak Pi 0.54.7 on Pi 1.0.4, Steak DSH 0.25.0 on DeepSeek Harness 0.2.2-rc.1, stock Pi 1.11.0 and stock
-DeepSeek Harness 0.3.0-rc.4. Every harness solved every run, so these runs compare cost and time, not ability. Ratios below 1.00 are cheaper or faster.
+Three harness runs on the short set (20 tasks; three repeats on the Claude models, two on DeepSeek), paired on task and repeat. On the Claude
+models: Claude Code 2.1.357, Gauss 2.1.32 and Steak Pi 0.54.9 on Pi 1.0.4. On DeepSeek: Gauss 2.1.27, Steak Pi 0.54.7 on Pi 1.0.4, Steak DSH
+0.25.0 on DeepSeek Harness 0.2.2-rc.1, stock Pi 1.11.0 and stock DeepSeek Harness 0.3.0-rc.4. Every harness solved every run, so these runs
+compare cost and time, not ability. Ratios below 1.00 are cheaper or faster. What the harnesses can and cannot do is in the [hard set](#hard-tasks).
 
-**What changed since 2026-12-22.** Claude Sonnet 5.6 takes the place of 5.5, and stock Pi and stock DeepSeek Harness are the newest releases. On
-Sonnet 5.6 Gauss costs 0.48 (0.40 to 0.57) times as much as Claude Code; on 5.5 it was 0.39 (0.36 to 0.42). Both Gauss 2.1.26 and 2.1.27 write
-more to the cache there. The runs of 2026-12-21 and earlier with a Claude Code arm stay removed: they had loaded the operator's own `CLAUDE.md`,
-hooks and plugins, which is not stock.
+**Corrected on 2026-12-23.** ParetoBench could count a Steak Pi run too low: when Steak Pi's finish guard made the agent go on, only the part after
+that was counted. At least one Haiku run was affected. Both Claude runs were made again with 0.10.0. The DeepSeek run is the older one, because
+we no longer pay per token for a benchmark: read its Steak Pi cost as a lower limit. Nothing else in it is affected.
 
 ### Claude Sonnet 5.6
 
@@ -19,9 +19,9 @@ Rows and write-up: [rows](../benchmarks/2026-12-23-harness-sonnet-short).
 
 | Harness | Correct | Cost per run | Median time | Cost vs Claude Code (95%) | Time vs Claude Code (95%) | Cheaper in |
 |---|---|---|---|---|---|---|
-| Claude Code 2.1.357 | 60/60 | $0.0257 | 6.4 s | 1.00 | 1.00 | - |
-| Gauss 2.1.27 | 60/60 | $0.0124 | 4.9 s | 0.48 (0.40 to 0.57) | 0.71 (0.67 to 0.75) | 58/60 |
-| Steak Pi 0.54.7 | 60/60 | $0.0148 | 8.8 s | 0.58 (0.47 to 0.73) | 1.27 (1.19 to 1.35) | 58/60 |
+| Claude Code 2.1.357 | 60/60 | $0.0256 | 6.5 s | 1.00 | 1.00 | - |
+| Gauss 2.1.32 | 60/60 | $0.0120 | 5.3 s | 0.47 (0.39 to 0.56) | 0.76 (0.71 to 0.82) | 58/60 |
+| Steak Pi 0.54.9 | 60/60 | $0.0168 | 10.3 s | 0.66 (0.49 to 0.84) | 1.48 (1.35 to 1.62) | 56/60 |
 
 ### Claude Haiku 5.5
 
@@ -29,9 +29,9 @@ Rows and write-up: [rows](../benchmarks/2026-12-23-harness-haiku-short).
 
 | Harness | Correct | Cost per run | Median time | Cost vs Claude Code (95%) | Time vs Claude Code (95%) | Cheaper in |
 |---|---|---|---|---|---|---|
-| Claude Code 2.1.357 | 60/60 | $0.0026 | 8.0 s | 1.00 | 1.00 | - |
-| Gauss 2.1.27 | 60/60 | $0.0011 | 5.4 s | 0.40 (0.35 to 0.44) | 0.68 (0.63 to 0.72) | 60/60 |
-| Steak Pi 0.54.7 | 60/60 | $0.0013 | 10.5 s | 0.51 (0.41 to 0.60) | 1.23 (1.12 to 1.35) | 56/60 |
+| Claude Code 2.1.357 | 60/60 | $0.0026 | 7.8 s | 1.00 | 1.00 | - |
+| Gauss 2.1.32 | 60/60 | $0.0012 | 5.8 s | 0.45 (0.37 to 0.53) | 0.72 (0.66 to 0.79) | 58/60 |
+| Steak Pi 0.54.9 | 60/60 | $0.0014 | 11.3 s | 0.54 (0.40 to 0.70) | 1.37 (1.23 to 1.53) | 58/60 |
 
 ### DeepSeek V4.1 Flash
 
@@ -40,18 +40,43 @@ Rows and write-up: [rows](../benchmarks/2026-12-23-harness-deepseek-short).
 | Harness | Correct | Cost per run | Median time | Cost vs stock DSH (95%) | Time vs stock DSH (95%) | Cheaper in |
 |---|---|---|---|---|---|---|
 | DeepSeek Harness 0.3.0-rc.4 (stock) | 40/40 | $0.00099 | 10.8 s | 1.00 | 1.00 | - |
-| Gauss 2.1.27 | 40/40 | $0.00042 | 6.2 s | 0.42 (0.35 to 0.50) | 0.61 (0.55 to 0.67) | 40/40 |
-| Pi 1.11.0 (stock) | 40/40 | $0.00061 | 8.2 s | 0.61 (0.52 to 0.73) | 0.72 (0.64 to 0.82) | 29/40 |
-| Steak DSH 0.25.0 | 40/40 | $0.00069 | 9.9 s | 0.69 (0.64 to 0.76) | 0.87 (0.82 to 0.93) | 37/40 |
-| Steak Pi 0.54.7 | 40/40 | $0.00054 | 7.2 s | 0.55 (0.44 to 0.69) | 0.75 (0.62 to 0.92) | 37/40 |
+| Gauss 2.1.27 | 40/40 | $0.00042 | 6.2 s | 0.42 (0.34 to 0.53) | 0.61 (0.54 to 0.68) | 40/40 |
+| Pi 1.11.0 (stock) | 40/40 | $0.00061 | 8.2 s | 0.61 (0.52 to 0.72) | 0.72 (0.65 to 0.81) | 29/40 |
+| Steak DSH 0.25.0 | 40/40 | $0.00069 | 9.9 s | 0.69 (0.65 to 0.74) | 0.87 (0.83 to 0.93) | 37/40 |
+| Steak Pi 0.54.7 | 40/40 | $0.00054 | 7.2 s | 0.55 (0.44 to 0.70) | 0.75 (0.62 to 0.93) | 37/40 |
 
 ### Limits of these runs
 
-- One machine, one day, two or three repetitions. All three models ran at the same time, 560 runs in six and a half minutes, on a Mac that did little else
-  (load average 7.5 at the start and 8.3 at the end, on 18 cores). **Read the times as rough** all the same. Token counts and cost do not depend on load.
+- One machine, one day, two or three repetitions, on a Mac that did other work too. **Read the times as rough.** Token counts and cost do not
+  depend on load.
 - The short set is at ceiling (every run correct). It says nothing about harder-task ability.
 - One Claude Code login served all Claude runs, with the account fixed for every tool; for Gauss that meant `--config-dir`
   and `GAUSS_CLAUDE_ACCOUNT_ROUTER=off`. DeepSeek ran through OpenRouter.
+
+## Hard tasks
+
+The 15 tasks of `hard-v1`, two repeats each, 90 runs per model. Each task aims at one part of an agent that real work depends on
+([list](METHODOLOGY.md#the-hard-task-set-hard-v1)). They show where an agent fails; two repeats are too few to rank agents on ability.
+
+### Claude Sonnet 5.6, hard set
+
+[Rows and every miss](../benchmarks/2026-12-23-harness-sonnet-hard).
+
+| Harness | Correct | Cost per run | Median time | Cost vs Claude Code (95%) | Time vs Claude Code (95%) | Cheaper in |
+|---|---|---|---|---|---|---|
+| Claude Code 2.1.357 | 30/30 | $0.1544 | 50 s | 1.00 | 1.00 | - |
+| Gauss 2.1.31 | 29/30 | $0.0978 | 27 s | 0.63 (0.51 to 0.74) | 0.73 (0.60 to 0.84) | 28/30 |
+| Steak Pi 0.54.7 | 30/30 | $0.1239 | 42 s | 0.80 (0.58 to 0.99) | 1.02 (0.78 to 1.22) | 22/30 |
+
+### Claude Haiku 5.5, hard set
+
+[Rows and every miss](../benchmarks/2026-12-23-harness-haiku-hard).
+
+| Harness | Correct | Cost per run | Median time | Cost vs Claude Code (95%) | Time vs Claude Code (95%) | Cheaper in |
+|---|---|---|---|---|---|---|
+| Claude Code 2.1.357 | 29/30 | $0.0392 | 68 s | 1.00 | 1.00 | - |
+| Gauss 2.1.31 | 26/30 | $0.0234 | 49 s | 0.72 (0.54 to 0.88) | 0.93 (0.73 to 1.07) | 26/29 |
+| Steak Pi 0.54.8 | 26/30 | $0.0287 | 91 s | 0.73 (0.40 to 1.32) | 1.55 (1.23 to 2.14) | 25/30 |
 
 ## Archive: DeepSeek V4.1 Flash, 2026-12-21 and 2026-12-11 (superseded)
 

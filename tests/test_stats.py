@@ -30,6 +30,19 @@ class TestWilson(unittest.TestCase):
             self.assertLessEqual(lo, hi)
 
 
+class TestUnknownUsage(unittest.TestCase):
+    """A run that failed without a usage record is not a free run."""
+
+    def test_its_pair_is_left_out_of_cost_and_counted(self):
+        a = [row("t1", 0, True, 10, 10, 5), dict(row("t2", 0, False, 0, 0, 600), err="RunFail('timeout after 600s')")]
+        b = [row("t1", 0, True, 10, 10, 5), row("t2", 0, True, 10, 10, 5)]
+        e = ST.compare(a, b, lambda r: r["i"] + r["o"])
+        self.assertEqual((e["pairs"], e["priced_pairs"], e["cost"]["ratio"]), (2, 1, 1.0))
+        self.assertGreater(e["wall_time"]["ratio"], 50)
+        self.assertEqual(ST.entry_summary(a, lambda r: r["i"] + r["o"])["no_usage"], 1)
+        self.assertTrue(ST.has_usage(row("t1", 0, False, 0, 5, 1)))
+
+
 class TestSignTest(unittest.TestCase):
     def test_no_discordant(self):
         self.assertEqual(ST.sign_test(0, 0), 1.0)

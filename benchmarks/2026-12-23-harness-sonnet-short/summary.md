@@ -1,42 +1,44 @@
 ParetoBench harness bench, task set 3c3185f48a7f97a0, 180 rows
 
-ParetoBench **harness** bench. Task set `3c3185f48a7f97a0`, 180 rows, pb 0.9.4. Bootstrap: 5000 resamples of (task, rep) pairs, seed 1.
+ParetoBench **harness** bench. Task set `3c3185f48a7f97a0`, 180 rows, pb 0.10.0. Bootstrap: 5000 resamples of tasks with all their repeats, seed 1.
 
 model sonnet (Claude subscription model (Claude Code login). Rates are the public list price per token, for comparison only; runs draw on the plan. Stock pi and stock dsh have no route to it.)
 
 | harness | correct | Wilson 95% | uncached input | cached input (read/write) | output | cost $ | cost $/correct | list price $ | median s | p90 s | median turns | cost frontier | time frontier |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| claude-code | 60/60 | 0.94-1.00 | 402 | 4,715,531/161,095 | 42,427 | 1.5410 | 0.0257 | 1.5410 | 6.4 | 9.8 | 3.0 | no | no |
-| gauss | 60/60 | 0.94-1.00 | 352 | 594,570/109,849 | 24,355 | 0.7431 | 0.0124 | 0.7431 | 4.9 | 6.4 | 1.0 | yes | yes |
-| steak-pi | 60/60 | 0.94-1.00 | 354 | 750,870/127,267 | 30,129 | 0.8862 | 0.0148 | 0.8862 | 8.8 | 11.4 | 3.0 | no | no |
+| claude-code | 60/60 | 0.94-1.00 | 396 | 4,660,337/165,379 | 40,640 | 1.5347 | 0.0256 | 1.5347 | 6.5 | 9.8 | 3.0 | no | no |
+| gauss | 60/60 | 0.94-1.00 | 352 | 617,282/103,108 | 24,801 | 0.7229 | 0.0120 | 0.7229 | 5.3 | 7.2 | 3.0 | yes | yes |
+| steak-pi | 60/60 | 0.94-1.00 | 350 | 778,056/156,977 | 30,439 | 1.0108 | 0.0168 | 1.0108 | 10.3 | 13.0 | 3.0 | no | no |
 
-| harness | pass@k | pass^k | timeouts | correct per repeat |
-|---|---|---|---|---|
-| claude-code | 1.00 (k=3) | 1.00 | 0 | r0=1.00 r1=1.00 r2=1.00 |
-| gauss | 1.00 (k=3) | 1.00 | 0 | r0=1.00 r1=1.00 r2=1.00 |
-| steak-pi | 1.00 (k=3) | 1.00 | 0 | r0=1.00 r1=1.00 r2=1.00 |
+| harness | pass@k | pass^k | timeouts | harness errors | correct per repeat |
+|---|---|---|---|---|---|
+| claude-code | 1.00 (k=3) | 1.00 | 0 | 0 | r0=1.00 r1=1.00 r2=1.00 |
+| gauss | 1.00 (k=3) | 1.00 | 0 | 0 | r0=1.00 r1=1.00 r2=1.00 |
+| steak-pi | 1.00 (k=3) | 1.00 | 0 | 0 | r0=1.00 r1=1.00 r2=1.00 |
 
 gauss vs claude-code, paired on 60 (task, rep) pairs; gauss cheaper in 58/60 pairs; correct 60 vs 60
 
 | measure | gauss/claude-code | 95% CI |
 |---|---|---|
-| cost $ | 0.48 | 0.40-0.57 |
-| total_input | 0.14 | 0.13-0.16 |
-| output | 0.57 | 0.53-0.62 |
-| wall_time | 0.71 | 0.67-0.75 |
+| cost $ | 0.47 | 0.39-0.56 |
+| total_input | 0.15 | 0.13-0.17 |
+| output | 0.61 | 0.55-0.68 |
+| wall_time | 0.76 | 0.71-0.82 |
 
 Verdict: **better**.
 
-steak-pi vs claude-code, paired on 60 (task, rep) pairs; steak-pi cheaper in 58/60 pairs; correct 60 vs 60
+steak-pi vs claude-code, paired on 60 (task, rep) pairs; steak-pi cheaper in 56/60 pairs; correct 60 vs 60
 
 | measure | steak-pi/claude-code | 95% CI |
 |---|---|---|
-| cost $ | 0.58 | 0.47-0.73 |
-| total_input | 0.18 | 0.16-0.22 |
-| output | 0.71 | 0.66-0.77 |
-| wall_time | 1.27 | 1.19-1.35 |
+| cost $ | 0.66 | 0.49-0.84 |
+| total_input | 0.19 | 0.16-0.24 |
+| output | 0.75 | 0.67-0.85 |
+| wall_time | 1.48 | 1.35-1.62 |
 
 Verdict: **better**.
+
+Tasks on which the entries differ in correctness: 0 of 20. This run compares cost and time; it says nothing about ability.
 
 | task | claude-code | gauss | steak-pi |
 |---|---|---|---|

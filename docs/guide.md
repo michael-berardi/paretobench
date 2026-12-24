@@ -45,12 +45,12 @@ until you run the installer.
 
 Edit the seeded models config with your routes and rates, install the harnesses you want
 to compare, then run `paretobench doctor`. Benchmark commands below **call models and may
-incur charges**; replace the example model keys with keys from your config:
+incur charges**. A model charged per token does not start without `--max-dollars`, the most the run may cost; replace the example model keys with keys from your config:
 
 ```sh
-paretobench harness --model example-paid --harnesses pi,steak-pi --reps 3 --par 2 --out runs/run1
+paretobench harness --model example-paid --harnesses pi,steak-pi --reps 3 --par 2 --max-dollars 2 --out runs/run1
 paretobench report runs/run1 --md
-paretobench model --harness steak-pi --models example-flat,example-paid --reps 3 --par 2 --out runs/run2
+paretobench model --harness steak-pi --models example-flat,example-paid --reps 3 --par 2 --max-dollars 2 --out runs/run2
 paretobench report runs/run2 --md
 ```
 
@@ -91,8 +91,12 @@ scratch directory before generating a new report.
   not establish quality discrimination. Later exploratory long-set results are published;
   they do not establish that the admission gate passed.
 
-Nine adapters: `pi`, `steak-pi`, `claude-code`, `dsh`, `steak-dsh`, `codex`,
-`steak-pi-lean`, `steak-dsh-long`, `gauss`. A model's `harnesses` list controls availability.
+- `hard-v1`: fifteen hard tasks, each aimed at one part of an agent that real work depends on: hanging programs, long builds, background
+  services, terminal programs, huge output, odd encodings, long specifications, git history and merges. Use it to find where an agent fails.
+  Needs `git` and `node`.
+
+Ten adapters: `pi`, `steak-pi`, `claude-code`, `dsh`, `steak-dsh`, `codex`,
+`steak-pi-lean`, `steak-dsh-long`, `gauss`, `agy`. A model's `harnesses` list controls availability.
 Subscription Codex needs a bridge you supply; none is shipped. Exact commands, adapter
 requirements, task definitions and statistical limits are in [the methodology](METHODOLOGY.md).
 
@@ -104,7 +108,7 @@ No machine-specific path or secret lives in this repo.
 - The real file is `$PARETOBENCH_CONFIG` or `~/.config/paretobench/models.json`: per model, a `harnesses`
   list, per-harness settings (`pi` model args, optional `steak_pi_extra`, `claude` args, a `dsh` route,
   `key.auth`/`key.env`) and one `rates` table applied to every harness.
-- Executables come from env with PATH defaults: `PB_PI_BIN`, `PB_DSH_BIN`, `PB_CLAUDE_BIN`, `PB_CODEX_BIN`, `PB_GAUSS_BIN`,
+- Executables come from env with PATH defaults: `PB_PI_BIN`, `PB_DSH_BIN`, `PB_CLAUDE_BIN`, `PB_CODEX_BIN`, `PB_GAUSS_BIN`, `PB_AGY_BIN`,
   `PB_CODEX_BRIDGE` (only for the codex arm on a Claude Code subscription model: a bridge script you supply, see
   docs/METHODOLOGY.md; unset stops that arm with `codex-bridge-unset`),
   `PB_STEAK_PI_PACKAGE` (the Steak Pi package dir), `PB_STEAK_DSH_PATCH` (the bundle's cordis.patch.yml),

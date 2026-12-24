@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.10.0 - 2026-12-23
+
+- **New: a hard task set.** `--task-set hard-v1` has 15 tasks, each aimed at one part of an agent that real work depends on: hanging programs,
+  long silent builds, background services, terminal programs, 40 MB of output, odd encodings, long specifications, git history and merges,
+  rules hidden in data, long reading. Every current agent solves all of the short set, so that set could compare cost and time only.
+- **First hard results.** On Claude Sonnet 5.6 Claude Code solved 30 of 30, Gauss 2.1.31 29 of 30 and Steak Pi 0.54.7 30 of 30; on Claude Haiku 5.5 Claude Code 29 of 30,
+  Gauss 26 of 30 and Steak Pi 0.54.8 26 of 30. The set led to fixes in Gauss 2.1.31 and Steak Pi 0.54.8 and 0.54.9.
+- **Fixed: the intervals were too narrow.** Repeats of one task were counted as independent evidence. The report now resamples whole tasks, and the
+  test for correctness has one unit per task. The price and time ratios themselves do not change.
+- **Fixed: some Steak Pi runs were counted too low.** When its finish guard makes the agent go on, one process holds two agent runs, and only the last
+  was counted. Every reply counts now. The short runs on both Claude models were made again.
+- **A failed run is not a free run.** A run ended by the time limit keeps the usage known until then. When a harness tells nothing, the report says so
+  and leaves the pair out of the ratios of cost and tokens; until now such a run cost $0.
+- **The report says why runs failed** (wrong result, error of the harness, time limit) and on which tasks the entries differ. When there
+  are none, it says that the run shows nothing about ability.
+- **Paid models need a cap.** A model charged per token starts only with `--max-dollars`, and the run stops there. Logins and flat plans need none.
+- **New arm: `agy`,** Google's Antigravity CLI, for Gemini models on a Google login, with a private home folder; Gauss can use the same login.
+- **Turns and tool calls are comparable.** Claude Code's tool calls are counted, and those of Gauss 2.1.31 and newer. Older Gauss rows leave
+  turns empty instead of saying 1.
+- **Agents cannot end each other.** No task of the hard set runs twice at the same time: an agent that cleaned up with `pkill -f server.py` ended two
+  others whose command line held the same task.
+- **Nothing an agent started outlives its run.** A shell command has a process group of its own, so a hung one kept running after the time limit had
+  ended its agent, and took processor time from the runs after it. The whole process tree now ends.
+- **An agent cannot see the bench.** Variables that name ParetoBench's folders and settings are removed from its environment.
+- A Claude Code run that ends in an error is counted as an error, not as a wrong answer.
+
 ## 0.9.5 - 2026-12-23
 
 - **Fresh published runs on Claude Sonnet 5.6,** Claude Haiku 5.5 and DeepSeek V4.1 Flash with Gauss 2.1.27, Steak Pi 0.54.7, Claude Code 2.1.357, stock

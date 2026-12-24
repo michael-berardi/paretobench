@@ -1,0 +1,180 @@
+=== numbers
+print(7 / 2, -7 / 2, 7 / -2, -7 % 2, 7 % -2, -6 % 3, 1_000_000 * 1_000_000 * 1_000_000 * 1_000_000);
+print(2 + 3 * 4 - 1, (2 + 3) * 4, - - 3, -2 * -3, 10 - 4 - 3, 100 / 10 / 5);
+=== truth
+print(0 or "x", "" or [] or nil, [0] and 5, nil and boom, 1 or boom, not 0, not not "a", not 1 == 2);
+print(1 == true, 0 == false, nil == false, "1" == 1, [1, [2]] == [1, [2]], [1] != [1, 2], print == print, nil == nil);
+=== strings
+let n = 3; print("a{n}b{n + 1}c", "{"in {n} {"deep}"}"}", "\{n}", "tab\tq\"q\\");
+print("ab" * 3, 2 * "xy", "ab" * -1 + "|", [1] * 2, 0 * [1], "line
+two");
+print("{[1, "a{n}", nil]}", "}");
+=== listtext
+let a = [1, "q\"\n\t\\\{", nil, true, [], ["x"], print, fn(x) => x]; print(a); fn named() {} print(named, [named], str([1]) + "!");
+let c = [1]; push(c, c); print(c); let d = [c, c]; print(d, [d, d]);
+=== index
+let a = [1, 2, 3]; a[-1] = 9; a[0] = a; print(a[1], a[-1], a[1:], a[:1], a[-2:], a[5:], a[2:1], a[:-1][1:], "héllo"[1], "héllo"[-1], "héllo"[1:3], "héllo"[:]);
+let b = a[:]; push(b, 1); print(len(a), len(b), "abc"[-9:2], "abc"[1:99]);
+=== shared
+let a = [1]; let b = a; push(b, 2); a += [3]; push(b, 4); print(a, b); fn f(l) { push(l, 0); l = [7]; return l; } print(f(b), b);
+=== scope
+let x = 1; { let x = x + 1; print(x); { x = x * 10; } print(x); } print(x);
+let x = "new"; print(x); if true { let y = 1; } print(y);
+=== redeclare
+let x = 1; fn a() { return x; } let x = 2; fn b() { return x; } x = 5; print(a(), b(), x);
+let f = nil; fn f(n) { if n == 0 { return "end"; } return f(n - 1); } let g = f; let f = 3; print(g(4), f);
+=== later
+fn a() { return late(); } fn late() { return 1; } print(late()); print(a());
+=== closures
+let fs = []; for i in [1, 2, 3] { push(fs, fn() { i += 10; return i; }); } print(fs[0](), fs[0](), fs[1](), fs[2]());
+let gs = []; let k = 0; while k < 3 { let j = k; push(gs, fn() => j); k += 1; } print(gs[0](), gs[1](), gs[2]());
+fn counter() { let n = 0; return [fn() { n += 1; return n; }, fn() => n]; } let c = counter(); c[0](); c[0](); print(c[1](), counter()[1]());
+=== loops
+let l = [1, 2, 3]; for x in l { if x < 6 { push(l, x + 3); } if x == 4 { continue; } if x == 8 { break; } print(x); } print(l);
+for ch in "añ" { print(ch); } let i = 0; while true { i += 1; if i % 2 == 0 { continue; } if i > 6 { break; } print(i); }
+=== defaults
+fn f(a, b = a + 1, c = [b],) { push(c, a); return [a, b, c]; } print(f(1), f(1, 5), f(1, 5, [0]), f(2,)); let b = 100; print(f(1));
+=== defaultcalls
+let n = 0; fn next() { n += 1; return n; } fn f(a = next(), b = next()) { return [a, b]; } print(f(), f(9), f(9, 9), n);
+=== arrowstatement
+let f = fn(a, b = 2) => a |> str; print(f(5), f); let g = fn(x) => fn(y) => x + y; print(g(1)(2));
+=== pipe
+fn add(a, b) { return a + b; } print(3 |> add(4) |> add(5) |> str); [3, 1] |> push(2) |> print; print("x" |> fn(v) => v + "!");
+let o = []; fn t(x) { push(o, x); return x; } t(1) |> add(t(2)); add(t(3), t(4)); print(o); 1 or 2 |> print;
+=== order
+let o = []; fn t(x, v) { push(o, x); return v; } t("l", [0])[t("i", 0)] = t("v", 1); t("a", 1) + t("b", 2); [t("c", 1), t("d", 2)]; "{t("e", 1)}{t("f", 2)}"; print(o);
+=== defer
+fn f() { defer { print("one"); } let x = 1; defer { print("two", x); } x = 2; defer { return 9; print("never"); } print("body"); return x; } print(f());
+defer { print("last"); } if true { defer { print("inner"); } } print("end");
+=== defererror
+fn f() { defer { print("still"); } defer { fail("second"); } fail("first"); } try { f(); } catch e { print(e); }
+fn g() { defer { fail("late"); } return 1; } try { print(g()); } catch e { print(e, type(e)); }
+fn h() { for i in [1, 2] { defer { print("d", i); } } return "r"; } print(h()); defer { print("bye"); } 
+print(1 + nil);
+=== defertop
+defer { print("a"); } fail([1, "x"]);
+=== defercaught
+fn f() { try { defer { print("deferred"); } fail("e"); } catch x { print("caught", x); } print("after"); } f();
+=== topreturn
+defer { print("cleanup"); } print("x"); return 5; print("y");
+=== try
+try { try { [][0]; } catch e { print(e); fail(e + "!"); } } catch e { print(e); } let e = 1; try { fail(nil); } catch e { print(e, e == "nil"); } print(e);
+for i in [1, 2, 3] { try { if i == 2 { continue; } print(i); } catch e { } } fn f() { try { return 1; } catch e { return 2; } } print(f());
+=== builtins
+print(); print("", ""); print(len("añ"), len([]), type(nil), type(1), type(true), type(""), type([]), type(len), type(fn() {}), int("-012"), int("7"), pop([1, 2]));
+let len = 5; print(len); fn print2(x) { print(x); } let print = nil; print2(3);
+=== interror
+int("1\n\{");
+=== interror2
+print(int("--1"));
+=== interror3
+print(int(" 1"));
+=== call_errors
+fn f(a, b = 1) { } let g = fn(x) => x;
+for h in [fn() { f(); }, fn() { f(1, 2, 3); }, fn() { g(); }, fn() { len(); }, fn() { push([]); }, fn() { 5(); }, fn() { "s"(1); }, fn() { nil |> f(1, 2); }] { try { h(); } catch e { print(e); } }
+=== op_errors
+for h in [fn() => 1 + "a", fn() => "a" - "b", fn() => [] * [], fn() => nil / 1, fn() => 5 % "x", fn() => true < false, fn() => [1] < [2], fn() => -"a", fn() => 1 / 0, fn() => 1 % 0, fn() => true + 1, fn() => -true, fn() => "a" * true, fn() => 1 < "a"] { try { h(); } catch e { print(e); } }
+=== index_errors
+let s = "abc"; let a = [1]; for h in [fn() { s[0] = "x"; }, fn() => a[1], fn() => a[-2], fn() => a["0"], fn() => a[true], fn() => 5[0], fn() => nil[1:2], fn() => a[nil:1], fn() { a[3] = 1; }, fn() { for x in 5 { } }, fn() => pop([]), fn() => pop("a"), fn() => len(5), fn() => push("a", 1), fn() => int(5)] { try { h(); } catch e { print(e); } }
+=== undefined
+print(1); x = 5;
+=== undefined2
+let a = 1;
+
+print(a +
+  b);
+=== line_op
+let a = 1
+  + 2; let b = [a,
+ "x
+ y"
+ - 3];
+=== line_call
+fn f(a) {
+  return a[0];
+}
+f
+(5);
+=== line_pipe
+1
+ |> nil
+;
+=== line_assign
+let a = [1];
+a[
+ 4
+] 
+= 5;
+=== line_compound
+let a = nil;
+a
++= 1;
+=== line_inner
+print("a
+b {1 +
+nil}");
+=== not_caught_in_catch
+try { fail("a"); } catch e {
+  fail(e + "b");
+}
+=== deep
+fn f(n) { if n == 0 { return 0; } return 1 + f(n - 1); } print(f(4900));
+fn g(n) { return g(n + 1); } try { g(0); } catch e { print(e); } g(0);
+=== deeplist
+let a = [1]; let b = [1]; print(a == b, a == [a], "abc" < "abd", "Z" < "a", "a" < "aa", "" < "a", 2 <= 2, 3 >= 4);
+=== syntax1
+print("before");
+let = 5;
+=== syntax2
+print(1)
+print(2);
+=== syntax3
+let a = 1 < 2 < 3;
+=== syntax4
+while true { fn f() { 
+break; } }
+=== syntax5
+let s = "ok
+\q";
+=== syntax6
+print(1);
+let s = "never
+ends;
+=== syntax7
+fn f(a = 1,
+ b) { }
+=== syntax8
+f() = 1;
+=== syntax10
+1 + 2 += 3;
+=== syntax11
+let a = [1, , 2];
+=== syntax12
+print(1 $ 2);
+=== syntax13
+defer {
+ continue; }
+=== syntax14
+if true print(1);
+=== syntax15
+let x = 5__0;
+=== syntax16
+a == b != c;
+=== comments
+# only
+print("# not", 1); # yes "
+let a = 5 # no end
+; print(a);
+=== empty
+=== emptyfn
+fn f() { } print(f(), (fn() { return; })(), (fn(x) { x; })(1));
+=== nested_if
+fn s(n) { if n < 0 { return "neg"; } else if n == 0 { return "zero"; } else { return "pos"; } } print(s(-1), s(0), s(1)); if [] { print("no"); } else { print("yes"); }
+=== compound
+let a = 7; a -= 2; a *= 3; a /= 2; a %= 4; print(a); let s = "a"; s += "b"; s *= 2; print(s);
+=== functions_equal
+fn a() { } let b = a; print(a == b, a == fn() { }, [a] == [b], len == len);
+=== program
+fn map(l, f) { let out = []; for x in l { push(out, f(x)); } return out; } fn fold(l, f, z = 0) { for x in l { z = f(z, x); } return z; }
+let sq = [1, 2, 3, 4] |> map(fn(x) => x * x); print(sq, sq |> fold(fn(a, b) => a + b));
+fn sort(l) { if len(l) < 2 { return l; } let p = l[0]; let lo = []; let hi = []; for x in l[1:] { if x < p { push(lo, x); } else { push(hi, x); } } return sort(lo) + [p] + sort(hi); } print(sort([3, 1, 2, 3, -5]), sort(["b", "a"]));

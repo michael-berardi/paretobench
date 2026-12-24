@@ -11,6 +11,7 @@ family = "pi"
 EXTRA_FLAGS = []  # no -ne: the Steak Pi package is loaded through settings.json
 
 parse = pi.parse
+partial = pi.partial
 after_run = pi.after_run
 
 

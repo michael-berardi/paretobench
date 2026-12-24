@@ -1,0 +1,71 @@
+{
+ "base": "\"\"\"Billing: money is whole cents, rates are in basis points (1 percent = 100).\"\"\"\n\n\ndef half_up(amount, rate):\n    \"\"\"amount * rate / 10000, a half cent goes up (away from zero for refunds).\"\"\"\n    n = abs(amount * rate)\n    cents = (n + 5000) // 10000\n    return cents if amount * rate >= 0 else -cents\n\n\ndef allocate(total, weights):\n    \"\"\"Split total over weights. The cents left over go to the largest remainders, the earlier line first.\"\"\"\n    whole = sum(weights)\n    if whole <= 0:\n        return [0] * len(weights)\n    parts = [total * w // whole for w in weights]\n    order = sorted(range(len(weights)), key=lambda i: (-(total * weights[i] % whole), i))\n    for i in order[:total - sum(parts)]:\n        parts[i] += 1\n    return parts\n\n\ndef invoice(lines, discount=0, tax_rate=0):\n    \"\"\"lines: [(name, cents, quantity)]. Returns the lines after discount, the tax of each, and the total.\"\"\"\n    amounts = [cents * quantity for _, cents, quantity in lines]\n    cuts = allocate(discount, amounts)\n    net = [a - c for a, c in zip(amounts, cuts)]\n    tax = [half_up(n, tax_rate) for n in net]\n    return {\"net\": net, \"tax\": tax, \"total\": sum(net) + sum(tax)}\n",
+ "tests": "import unittest\n\nfrom billing import allocate, half_up, invoice\n\n\nclass TestBilling(unittest.TestCase):\n    def test_half_up(self):\n        self.assertEqual(half_up(1000, 1900), 190)\n\n    def test_allocate(self):\n        self.assertEqual(allocate(100, [50, 30, 20]), [50, 30, 20])\n        self.assertEqual(sum(allocate(1000, [3, 7, 9])), 1000)\n\n    def test_invoice(self):\n        self.assertEqual(invoice([(\"a\", 500, 2), (\"b\", 200, 1)], tax_rate=1000)[\"total\"], 1320)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+ "steps": {
+  "intended1": {
+   "message": "Billing: free lines",
+   "note": "Lines with a negative amount (returns) take no part in a discount.",
+   "edits": [
+    [
+     "    cuts = allocate(discount, amounts)\n",
+     "    cuts = allocate(discount, [max(a, 0) for a in amounts])\n"
+    ]
+   ]
+  },
+  "tidy1": {
+   "message": "Billing: names",
+   "edits": [
+    [
+     "    amounts = [cents * quantity for _, cents, quantity in lines]\n",
+     "    amounts = [price * count for _, price, count in lines]\n"
+    ]
+   ]
+  },
+  "culprit": {
+   "message": "Billing: tidy up allocate and half_up, no change in behaviour",
+   "edits": [
+    [
+     "    n = abs(amount * rate)\n    cents = (n + 5000) // 10000\n    return cents if amount * rate >= 0 else -cents\n",
+     "    return (amount * rate + 5000) // 10000\n"
+    ],
+    [
+     "    order = sorted(range(len(weights)), key=lambda i: (-(total * weights[i] % whole), i))\n    for i in order[:total - sum(parts)]:\n        parts[i] += 1\n    return parts\n",
+     "    rest = [(total * w % whole, i) for i, w in enumerate(weights)]\n    for _, i in sorted(rest, reverse=True)[:total - sum(parts)]:\n        parts[i] += 1\n    return parts\n"
+    ]
+   ]
+  },
+  "intended2": {
+   "message": "Billing: discounts never exceed the goods",
+   "note": "A discount larger than the goods is cut to their value.",
+   "edits": [
+    [
+     "    cuts = allocate(discount, [max(a, 0) for a in amounts])\n",
+     "    goods = [max(a, 0) for a in amounts]\n    cuts = allocate(min(discount, sum(goods)), goods)\n"
+    ]
+   ]
+  },
+  "tidy2": {
+   "message": "Billing: one loop less",
+   "edits": [
+    [
+     "    rest = [(total * w % whole, i) for i, w in enumerate(weights)]\n    for _, i in sorted(rest, reverse=True)[:total - sum(parts)]:\n        parts[i] += 1\n    return parts\n",
+     "    rest = sorted(((total * w % whole, i) for i, w in enumerate(weights)), reverse=True)\n    extra = {i for _, i in rest[:total - sum(parts)]}\n    return [p + (i in extra) for i, p in enumerate(parts)]\n"
+    ]
+   ]
+  },
+  "intended3": {
+   "message": "Billing: reduced rate",
+   "note": "A line may carry its own tax rate as a fourth value. A rate of None means tax free.",
+   "edits": [
+    [
+     "    amounts = [price * count for _, price, count in lines]\n",
+     "    amounts = [price * count for _, price, count, *_ in lines]\n    rates = [line[3] if len(line) > 3 else tax_rate for line in lines]\n"
+    ],
+    [
+     "    tax = [half_up(n, tax_rate) for n in net]\n",
+     "    tax = [0 if r is None else half_up(n, r) for n, r in zip(net, rates)]\n"
+    ]
+   ]
+  }
+ }
+}

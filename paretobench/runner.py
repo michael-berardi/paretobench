@@ -12,6 +12,7 @@ import json
 import os
 import queue
 import re
+import secrets
 import shutil
 import signal
 import subprocess
@@ -92,11 +93,17 @@ def build_entries(bench, models, ex, model=None, harness_names=None, harness=Non
     return entries
 
 
-def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None, ex=None, task_set=None):
+def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None, ex=None, task_set=None,
+              max_dollars=None):
     """Run the bench. entries come from build_entries. Rows go to <out_dir>/rows.jsonl.
     timeout: hard per-run seconds for every task; None means the task set's budgets.json, else 600."""
     ex = ex or C.resolve_executables()
     td = C.tasks_dir(task_set)
+    if task_set == "hard-v1":
+        from .selftest_hard import missing_tools
+        missing = missing_tools(task_names or C.validate_tasks(td))
+        if missing:
+            _die("tool-missing", f"task set {task_set} needs {', '.join(missing)} on PATH")
     budgets = C.task_budgets(td)
 
     def budget(task):
@@ -136,6 +143,7 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
     work = tempfile.mkdtemp(prefix=f"run-{os.getpid()}-", dir=base)
     os.chmod(work, 0o700)
     live = set()
+    lane_dirs = {}
     live_lock = threading.Lock()
     stopping = threading.Event()  # set first on a stop: no new child, no new fixture, no result row after it
 
@@ -143,10 +151,9 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
         with live_lock:
             pids = list(live)
         for pid in pids:
-            try:
-                os.killpg(pid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                pass
+            kill_tree(pid)
+        if os.path.isdir(work):
+            kill_tree(naming=work)
         shutil.rmtree(work, ignore_errors=True)
 
     # The stop command of the local model server that is up right now, if any: a signal or exit must not leave it running.
@@ -186,8 +193,13 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
     def fresh(entry_name, slot, task=None):
         if stopping.is_set():
             raise H.RunFail("runner stopped", "", "")
-        d = os.path.join(work, "work", f"{entry_name}-{slot}")
-        shutil.rmtree(d, ignore_errors=True)
+        # Each lane has its own parent folder: `ls ..` must not lead to the work of another agent on the same task.
+        with live_lock:
+            lane = lane_dirs.setdefault((entry_name, slot), os.path.join(work, "w" + secrets.token_hex(6)))
+        if os.path.isdir(lane):
+            kill_tree(naming=lane)  # what the last agent left running here, now that its work is checked
+        shutil.rmtree(lane, ignore_errors=True)
+        d = os.path.join(lane, "project")
         if per_task_fixture:
             prepare(d, task)
         else:
@@ -223,7 +235,7 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
             except Exception as err:
                 _die("harness-version-failed", f"harness '{e['base']}': {err!r}")
 
-    # --- child process helper: hard timeout kills the whole process group ---
+    # --- child process helper: the hard timeout ends the agent and everything it started ---
     def child(cmd, cwd, env, tmo):
         with live_lock:  # spawn and register under one lock, so a stop sees every child that exists
             if stopping.is_set():
@@ -235,10 +247,7 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
             try:
                 out, err = p.communicate(timeout=tmo)
             except subprocess.TimeoutExpired:
-                try:
-                    os.killpg(p.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
+                kill_tree(p.pid)
                 out, err = p.communicate()
                 raise H.RunFail(f"timeout after {tmo}s", out or "", err or "")
         finally:
@@ -247,7 +256,7 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
         return p.returncode, out, err
 
     # PB_LOG_DIR=<dir> keeps each run's raw event stream (keys scrubbed) as
-    # <entry>-<task>-<rep>.jsonl for analysis.
+    # <entry>-<task>-<rep>.jsonl for analysis, and the files of a failed run in failed/.
     log_dir = os.environ.get("PB_LOG_DIR")
     if log_dir:
         C.log_keep()  # refuse a bad retention bound before any model call
@@ -296,7 +305,9 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
                     time.sleep(30 if retries == 0 else 90)
                     retries += 1
                     continue
-                return {}, "", scrub(repr(err))[:200], retries, cwd
+                partial = getattr(e["adapter"], "partial", None)
+                u = partial(getattr(err, "out", "") or "") if partial else {}
+                return u, "", scrub(repr(err))[:200], retries, cwd
 
     out_dir = os.path.abspath(os.path.expanduser(out_dir))
     C.private_dir(out_dir)
@@ -363,10 +374,21 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
         return out_path
 
     lock = threading.Lock()
+    spent = {"dollars": 0.0, "told": False}
+    if max_dollars is not None and os.path.exists(out_path):  # the cap counts what this results dir has already cost
+        rates_of = {e["model"]: e["mcfg"]["rates"] for e in entry_list}
+        with open(out_path) as f:
+            spent["dollars"] = sum(C.cost(r, rates_of[r["model"]]) for r in map(json.loads, filter(str.strip, f)) if r.get("model") in rates_of)
     chk_timeout = 120 if (task_set or C.DEFAULT_TASK_SET) == C.DEFAULT_TASK_SET else 900  # long checkers run suites and mutants
 
     def one(rep, task, e, slot):
         if stopping.is_set():
+            return
+        if max_dollars is not None and spent["dollars"] >= max_dollars:
+            with lock:
+                if not spent["told"]:
+                    print(f"budget reached: ${spent['dollars']:.4f} of ${max_dollars:g}; the remaining runs are left out", file=sys.stderr, flush=True)
+                spent["told"] = True
             return
         t0 = time.time()
         u, text, err, retries, d = invoke(e, slot, tasks[task], task, budget(task))
@@ -388,6 +410,15 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
                 chk_err = scrub(c.stderr.strip())[:200]
         except Exception as err:
             chk_err = scrub(repr(err))[:200]
+        if log_dir and not (chk and not err):
+            # What a failed run left behind says more than its reason. Kept for the newest run of the same name only.
+            kept = os.path.join(log_dir, "failed", f"{e['name']}-{task}-{rep}")
+            shutil.rmtree(kept, ignore_errors=True)
+            C.private_dir(os.path.dirname(kept))
+            try:
+                shutil.copytree(d, kept, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
+            except (OSError, shutil.Error):
+                pass  # sockets and the like
         row = dict(arm=e["name"], bench=bench, harness=e["harness"], model=e["model"],
                    task=task, rep=rep, ok=(not err and chk),
                    sec=round(time.time() - t0, 1),
@@ -398,6 +429,8 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
                    task_set=tset, ts=round(time.time()))
         if bench == "harness" and e["base"] != e["name"]:
             row["variant_of"] = e["base"]
+        if err and not row["o"]:
+            row["no_usage"] = True  # the harness ended without telling what it had used: this run is no free one
         if e["mcfg"].get("serve"):
             row["served"] = True  # ran in a local-server block: its time is not interleaved with other arms
         with lock:
@@ -406,6 +439,7 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
             with C.private_open(out_path, append=True) as f:
                 f.write(json.dumps(row) + "\n")
                 f.flush()
+            spent["dollars"] += C.cost(row, e["mcfg"]["rates"])
             print(json.dumps(row), flush=True)
 
     slots = {e["name"]: queue.Queue() for e in entry_list}
@@ -420,6 +454,58 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
             one(rep, task, e, k)
         finally:
             slots[e["name"]].put(k)
+
+    locks = os.path.join(base, "task-locks") if task_set == "hard-v1" else None
+
+    def run_jobs(todo, workers):
+        """Runs the jobs in their order. In the hard set no task runs twice at the same time, in this process or another one: the text of
+        the task is on the command line of every agent, so `pkill -f server.py` in one run would end the agents of the others."""
+        if not locks:
+            with ThreadPoolExecutor(workers) as pool:
+                list(pool.map(job, todo))
+            return
+        C.private_dir(locks)
+        todo, free, failed = list(todo), {n: q.qsize() for n, q in slots.items()}, []
+        ready = threading.Condition()
+
+        def take():
+            """The first job that has a free lane and whose task nobody runs, with the lock on that task."""
+            tried = set()
+            for x in todo:
+                if free[x[2]["name"]] and x[1] not in tried:
+                    tried.add(x[1])
+                    held = task_lock(os.path.join(locks, x[1]))
+                    if held is not None:
+                        todo.remove(x)
+                        free[x[2]["name"]] -= 1
+                        return x, held
+            return None
+
+        def work_off():
+            while True:
+                with ready:
+                    while True:
+                        if not todo or failed or stopping.is_set():
+                            return
+                        got = take()
+                        if got:
+                            break
+                        ready.wait(1)  # another process may give a task back without telling
+                x, held = got
+                try:
+                    job(x)
+                except BaseException as err:
+                    failed.append(err)
+                    raise
+                finally:
+                    held.close()
+                    with ready:
+                        free[x[2]["name"]] += 1
+                        ready.notify_all()
+
+        with ThreadPoolExecutor(workers) as pool:
+            for f in [pool.submit(work_off) for _ in range(workers)]:
+                f.result()
 
     def warm(x):
         e, k = x
@@ -441,8 +527,7 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
     if jobs:
         group = [e for e in unserved if any(j[2] is e for j in jobs)]
         warm_and_check(group)
-        with ThreadPoolExecutor(par * len(group)) as pool:
-            list(pool.map(job, jobs))
+        run_jobs(jobs, par * len(group))
     for model_key, group, block in served_blocks:
         sv = group[0]["mcfg"]["serve"]
         what = f"the server for model '{model_key}'"
@@ -452,8 +537,7 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
         try:
             serve_command(sv["start"], sv.get("timeout", 600), f"start {what}", live=live, live_lock=live_lock)
             warm_and_check(group)
-            with ThreadPoolExecutor(par * len(group)) as pool:
-                list(pool.map(job, block))
+            run_jobs(block, par * len(group))
         except C.PBError as err:
             failure = err
             raise
@@ -470,6 +554,55 @@ def run_bench(bench, entries, reps, par, out_dir, task_names=None, timeout=None,
                         raise
                     raise C.PBError(failure.name, f"{failure}; then {stop_err}") from failure
     return out_path
+
+
+def task_lock(path):
+    """An open file that holds the lock on this task, or None while another run has it. The system frees it with the process."""
+    f = open(path, "a")
+    try:
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        return None
+    return f
+
+
+def kill_tree(root=None, naming=None):
+    """End what an agent started: every process below `root`, and every process whose command line names the folder `naming`.
+    Agents give each shell command a process group of its own, so ending the agent's group leaves a hung command running."""
+    try:
+        listing = subprocess.run(["ps", "-axo", "pid=,ppid=,command="], capture_output=True, text=True, errors="replace", timeout=20).stdout
+    except (OSError, subprocess.SubprocessError):
+        listing = ""
+    below, names = {}, []
+    for line in listing.splitlines():
+        part = line.split(None, 2)
+        if len(part) < 2:
+            continue
+        below.setdefault(int(part[1]), []).append(int(part[0]))
+        if naming and len(part) > 2 and naming in part[2]:
+            names.append(int(part[0]))
+    found, queue = [], ([root] if root else []) + names
+    while queue:
+        pid = queue.pop()
+        if pid not in found and pid not in (0, 1, os.getpid()):
+            found.append(pid)
+            queue += below.get(pid, [])
+    if root:
+        try:
+            os.killpg(root, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    for pid in found:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
 
 
 def serve_command(argv, timeout, what, live=None, live_lock=None):

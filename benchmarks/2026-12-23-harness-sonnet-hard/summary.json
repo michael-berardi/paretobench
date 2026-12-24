@@ -1,0 +1,440 @@
+{
+  "pb_version": "0.10.0",
+  "bench": "harness",
+  "task_set": "97f011855e737622",
+  "rows": 90,
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 1,
+    "unit": "tasks, with all their repeats"
+  },
+  "groups": {
+    "sonnet": {
+      "rates": {
+        "i": 2e-06,
+        "cr": 1e-07,
+        "cw": 4e-06,
+        "o": 1e-05
+      },
+      "metric": "cost $",
+      "note": "Claude subscription model (Claude Code login). Rates are the public list price per token, for comparison only; runs draw on the plan. Stock pi and stock dsh have no route to it.",
+      "baseline": "claude-code",
+      "entries": {
+        "claude-code": {
+          "correct": 30,
+          "total": 30,
+          "correct_rate": 1.0,
+          "wilson95": [
+            0.8864866068260312,
+            1.0
+          ],
+          "i": 290,
+          "cr": 4515892,
+          "cw": 460016,
+          "o": 234117,
+          "metric": 4.6334032,
+          "metric_per_correct": 0.15444677333333334,
+          "median_sec": 49.95,
+          "p90_sec": 158.2,
+          "median_turns": 4.0,
+          "pass_at_k": {
+            "k": 2,
+            "pass_any": 1.0,
+            "pass_all": 1.0
+          },
+          "timeouts": 0,
+          "no_usage": 0,
+          "failures": {
+            "wrong": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "per_rep_correct": {
+            "0": 1.0,
+            "1": 1.0
+          },
+          "dollars": 4.6334032,
+          "frontier_cost": false,
+          "frontier_time": false
+        },
+        "gauss": {
+          "correct": 29,
+          "total": 30,
+          "correct_rate": 0.9666666666666667,
+          "wilson95": [
+            0.8332960900859082,
+            0.9940914096183874
+          ],
+          "i": 232,
+          "cr": 859138,
+          "cw": 322988,
+          "o": 155542,
+          "metric": 2.9337498,
+          "metric_per_correct": 0.10116378620689656,
+          "median_sec": 26.85,
+          "p90_sec": 156.0,
+          "median_turns": 3.0,
+          "pass_at_k": {
+            "k": 2,
+            "pass_any": 1.0,
+            "pass_all": 0.9333333333333333
+          },
+          "timeouts": 0,
+          "no_usage": 0,
+          "failures": {
+            "wrong": 1,
+            "error": 0,
+            "timeout": 0
+          },
+          "per_rep_correct": {
+            "0": 1.0,
+            "1": 0.9333333333333333
+          },
+          "dollars": 2.9337498,
+          "frontier_cost": true,
+          "frontier_time": true
+        },
+        "steak-pi": {
+          "correct": 30,
+          "total": 30,
+          "correct_rate": 1.0,
+          "wilson95": [
+            0.8864866068260312,
+            1.0
+          ],
+          "i": 286,
+          "cr": 1227972,
+          "cw": 371220,
+          "o": 210732,
+          "metric": 3.7155692,
+          "metric_per_correct": 0.12385230666666666,
+          "median_sec": 41.75,
+          "p90_sec": 161.0,
+          "median_turns": 4.0,
+          "pass_at_k": {
+            "k": 2,
+            "pass_any": 1.0,
+            "pass_all": 1.0
+          },
+          "timeouts": 0,
+          "no_usage": 0,
+          "failures": {
+            "wrong": 0,
+            "error": 0,
+            "timeout": 0
+          },
+          "per_rep_correct": {
+            "0": 1.0,
+            "1": 1.0
+          },
+          "dollars": 3.7155692,
+          "frontier_cost": true,
+          "frontier_time": true
+        }
+      },
+      "vs_baseline": {
+        "gauss": {
+          "pairs": 30,
+          "priced_pairs": 30,
+          "cost": {
+            "ratio": 0.633173862356723,
+            "ci95": [
+              0.5061665961690975,
+              0.742053984820877
+            ]
+          },
+          "total_input": {
+            "ratio": 0.23760268381603786,
+            "ci95": [
+              0.17222171795104535,
+              0.31492159409742365
+            ]
+          },
+          "output": {
+            "ratio": 0.6643772131028503,
+            "ci95": [
+              0.5202826025312816,
+              0.7775940337224384
+            ]
+          },
+          "wall_time": {
+            "ratio": 0.7307558342041102,
+            "ci95": [
+              0.6013629747254202,
+              0.844906428928256
+            ]
+          },
+          "cost_wins": 28,
+          "correct": [
+            29,
+            30
+          ],
+          "discordant": [
+            0,
+            1
+          ],
+          "sign_test_p": 1.0,
+          "verdict": "no clear difference"
+        },
+        "steak-pi": {
+          "pairs": 30,
+          "priced_pairs": 30,
+          "cost": {
+            "ratio": 0.8019093179717233,
+            "ci95": [
+              0.5755340300344396,
+              0.9874663486692723
+            ]
+          },
+          "total_input": {
+            "ratio": 0.32142571497356015,
+            "ci95": [
+              0.22365950095211834,
+              0.47089730239178884
+            ]
+          },
+          "output": {
+            "ratio": 0.9001140455413319,
+            "ci95": [
+              0.6255784899511135,
+              1.1022834382316276
+            ]
+          },
+          "wall_time": {
+            "ratio": 1.0154749465094293,
+            "ci95": [
+              0.775134908576518,
+              1.2157059720105308
+            ]
+          },
+          "cost_wins": 22,
+          "correct": [
+            30,
+            30
+          ],
+          "discordant": [
+            0,
+            0
+          ],
+          "sign_test_p": null,
+          "verdict": "better"
+        }
+      },
+      "per_task": {
+        "X1": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X10": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X11": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X12": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X13": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X14": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X15": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X2": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X3": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X4": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X5": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            1,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X6": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X7": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X8": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        },
+        "X9": {
+          "claude-code": [
+            2,
+            2
+          ],
+          "gauss": [
+            2,
+            2
+          ],
+          "steak-pi": [
+            2,
+            2
+          ]
+        }
+      },
+      "separating_tasks": [
+        "X5"
+      ]
+    }
+  }
+}

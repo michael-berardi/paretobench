@@ -2,14 +2,14 @@
 
 On a Claude login Gauss drives the Claude Code program, which would load the operator's CLAUDE.md, settings, hooks and
 plugins. Gauss has no flag for that, so it gets a two-line wrapper that starts the same program without them, exactly as
-the claude-code arm does."""
+the claude-code arm does. On a Google login it drives agy, with the same bare home folder as the agy arm."""
 import json
 import os
 import subprocess
 
 from .. import config as C
 from ..config import PBError
-from . import RunFail, claude_code, empty_usage
+from . import RunFail, agy, claude_code, empty_usage
 
 WRAPPER = '#!/bin/sh\nexec "$PB_STOCK_CLAUDE" "$@" --setting-sources ""\n'
 
@@ -22,10 +22,14 @@ def needs_key(mcfg):
     return "--api-key-env" in (mcfg.get("gauss") or [])
 
 
+def uses(mcfg, provider):
+    a = mcfg.get("gauss") or []
+    return any(x == "--provider=" + provider or a[i:i + 2] == ["--provider", provider] for i, x in enumerate(a))
+
+
 def uses_claude(mcfg):
     """True when the model args route Gauss through the Claude Code program."""
-    a = mcfg.get("gauss") or []
-    return any(x == "--provider=claude-code" or a[i:i + 2] == ["--provider", "claude-code"] for i, x in enumerate(a))
+    return uses(mcfg, "claude-code")
 
 
 def validate(mcfg, ex):
@@ -35,6 +39,8 @@ def validate(mcfg, ex):
         raise PBError("harness-unavailable-for-model", "model has no 'gauss' list of model args")
     if uses_claude(mcfg):
         claude_code.validate({"claude": []}, ex)
+    if uses(mcfg, "agy"):
+        agy.validate({"agy": []}, ex)
 
 
 def version(ex):
@@ -43,6 +49,8 @@ def version(ex):
 
 
 def setup_lane(ex, mcfg, work, slot, lane_name):
+    if uses(mcfg, "agy"):
+        return {"home": agy.stock_home(work, slot, lane_name)}
     if not uses_claude(mcfg):
         return {}
     path = os.path.join(work, "agents", f"{lane_name}-{slot}", "claude")
@@ -55,6 +63,8 @@ def setup_lane(ex, mcfg, work, slot, lane_name):
 
 def build_command(ex, mcfg, prompt, lane, model_patch=None, extra_patches=()):
     argv = [ex["gauss_bin"]] + list(mcfg["gauss"]) + ["--json", "--no-session", "-p", prompt]
+    if uses(mcfg, "agy"):
+        return argv, {"HOME": lane["home"]}
     if not uses_claude(mcfg):
         return argv, {}
     return argv, dict(claude_code.STOCK_ENV, GAUSS_CLAUDE_BIN=lane["claude"], PB_STOCK_CLAUDE=ex["claude_bin"])
@@ -75,7 +85,11 @@ def parse(rc, out, err, scrub):
     x = j["usage"]
     u = empty_usage()
     u.update(i=x.get("input", 0), cr=x.get("cacheRead", 0), cw=x.get("cacheWrite", 0), o=x.get("output", 0),
-             reasoning=None, turns=j.get("turns"), tools=None)
+             cw1h=x.get("cacheWrite1h", 0), reasoning=None,
+             # Before 2.1.31 Gauss counted a whole Claude or Gemini run as one turn and did not count tool calls.
+             turns=j.get("requests", None if j.get("turns") == 1 else j.get("turns")), tools=j.get("toolCalls"))
+    if j.get("stopReason") == "max_turns":
+        raise RunFail("gauss stopped at its turn limit", out, err)
     return u, j.get("text", "")
 
 

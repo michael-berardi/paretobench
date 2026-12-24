@@ -171,10 +171,10 @@ class TestReliabilityPrinted(unittest.TestCase):
         self.assertEqual(e["dsh"]["timeouts"], 1)
         self.assertEqual(e["dsh"]["per_rep_correct"], {0: 1.0, 1: 0.0})
         text = R.render(s)
-        self.assertIn("pass@2 1.00  pass^2 0.00  timeouts 1  correct per repeat: r0=1.00 r1=0.00", text)
+        self.assertIn("pass@2 1.00  pass^2 0.00  timeouts 1  harness errors 0  correct per repeat: r0=1.00 r1=0.00", text)
         md = R.render(s, md=True)
-        self.assertIn("| harness | pass@k | pass^k | timeouts | correct per repeat |", md)
-        self.assertIn("| dsh | 1.00 (k=2) | 0.00 | 1 | r0=1.00 r1=0.00 |", md)
+        self.assertIn("| harness | pass@k | pass^k | timeouts | harness errors | correct per repeat |", md)
+        self.assertIn("| dsh | 1.00 (k=2) | 0.00 | 1 | 0 | r0=1.00 r1=0.00 |", md)
 
     def test_summary_json_still_clean(self):
         s = R.summarize(self.rows(), MODELS)

@@ -77,20 +77,15 @@ def review_command(ex, mcfg, prompt, lane, model_patch=None, extra_patches=()):
     return read_only_argv(argv), env
 
 
-def parse(rc, out, err, scrub):
-    ends = [e for e in events_of(out) if e.get("type") == "agent_end"]
-    if rc != 0 or not ends:
-        raise RunFail(f"pi exit {rc}, agent_end events {len(ends)}: {scrub(err or '')[-200:]}", out, err)
+def _assistants(events):
+    """Every reply of the run. An extension that makes the agent go on (Steak Pi's finish guard) starts a second agent
+    run in the same process, whose agent_end holds only its own messages: message_end is the event each reply has once."""
+    return ([e["message"] for e in events if e.get("type") == "message_end" and (e.get("message") or {}).get("role") == "assistant"]
+            or [m for e in events if e.get("type") == "agent_end" for m in e.get("messages", []) if m.get("role") == "assistant"])
+
+
+def _usage(assistants):
     u = empty_usage()
-    text = ""
-    assistants = [m for m in ends[-1].get("messages", []) if m.get("role") == "assistant"]
-    # Pi exits 0 when the provider refuses the request (dead route, bad key, quota): the last assistant
-    # message then carries stopReason "error". That is the harness failing to run, not a wrong answer.
-    if assistants and assistants[-1].get("stopReason") == "error":
-        why = str(assistants[-1].get("errorMessage") or "no error message")
-        raise RunFail(f"pi provider error: {scrub(why)[:300]}", out, err)
-    if not assistants:
-        raise RunFail("pi produced no assistant message", out, err)
     for m in assistants:
         x = m.get("usage") or {}
         u["i"] += x.get("input", 0)  # uncached input
@@ -100,12 +95,32 @@ def parse(rc, out, err, scrub):
         u["o"] += x.get("output", 0)
         u["reasoning"] += x.get("reasoning", 0)
         u["turns"] += 1
-        for c in m.get("content", []):
-            if c.get("type") in ("toolCall", "tool_call", "tool_use"):
-                u["tools"] += 1
-        t = "".join(c.get("text", "") for c in m.get("content", []) if c.get("type") == "text")
-        text = t or text
-    return u, text
+        u["tools"] += sum(c.get("type") in ("toolCall", "tool_call", "tool_use") for c in m.get("content", []))
+    return u
+
+
+def partial(out):
+    """What a run that failed or hit the time limit had used until then."""
+    return _usage(_assistants(events_of(out)))
+
+
+def parse(rc, out, err, scrub):
+    events = events_of(out)
+    ends = [e for e in events if e.get("type") == "agent_end"]
+    if rc != 0 or not ends:
+        raise RunFail(f"pi exit {rc}, agent_end events {len(ends)}: {scrub(err or '')[-200:]}", out, err)
+    assistants = _assistants(events)
+    # Pi exits 0 when the provider refuses the request (dead route, bad key, quota): the last assistant
+    # message then carries stopReason "error". That is the harness failing to run, not a wrong answer.
+    if assistants and assistants[-1].get("stopReason") == "error":
+        why = str(assistants[-1].get("errorMessage") or "no error message")
+        raise RunFail(f"pi provider error: {scrub(why)[:300]}", out, err)
+    if not assistants:
+        raise RunFail("pi produced no assistant message", out, err)
+    text = ""
+    for m in assistants:
+        text = "".join(c.get("text", "") for c in m.get("content", []) if c.get("type") == "text") or text
+    return _usage(assistants), text
 
 
 def after_run(lane):

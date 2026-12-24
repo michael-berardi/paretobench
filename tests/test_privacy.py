@@ -167,7 +167,7 @@ class TestPrivateStorage(unittest.TestCase):
             self.assertEqual(mode(logs), 0o700)
             self.assertEqual(mode(os.path.join(out, "rows.jsonl")), 0o600)
             for name in os.listdir(logs):
-                self.assertEqual(mode(os.path.join(logs, name)), 0o600)
+                self.assertEqual(mode(os.path.join(logs, name)), 0o700 if name == "failed" else 0o600)
 
     def test_log_retention_bound(self):
         with tempfile.TemporaryDirectory() as d:
@@ -205,9 +205,10 @@ class TestPublishedFiles(unittest.TestCase):
         self.assertGreater(seen, 10)
 
     def test_report_keeps_the_folder_out_of_its_output(self):
-        source = os.path.join(REPO, "benchmarks", "2026-12-23-harness-deepseek-short")
+        source = os.path.join(REPO, "benchmarks", "2026-12-23-harness-sonnet-short")
         with tempfile.TemporaryDirectory() as d:
-            shutil.copy(os.path.join(source, "rows.jsonl"), d)
+            for name in ("rows.jsonl", "summary.json"):  # the summary has the rates, should the model have left the config
+                shutil.copy(os.path.join(source, name), d)
             out, err = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                 cli.main(["report", d, "--md"])

@@ -28,7 +28,7 @@ The check is off when output is not a terminal, in CI, in agent shells, with
   keys are scrubbed from raw logs.
 - Result directories a run creates are 0700; rows, summaries and raw logs are 0600. Raw logs are
   kept until you delete them; set `PB_LOG_KEEP=<n>` to keep only the newest n `.jsonl` files in
-  `PB_LOG_DIR`. Per-run work directories under the system temp folder are 0700 and removed on exit.
+  `PB_LOG_DIR`. The files a failed run left behind are kept in its `failed` folder (0700). Per-run work directories under the system temp folder are 0700 and removed on exit.
 - Processes ParetoBench starts get `DO_NOT_TRACK=1` and `HF_HUB_DISABLE_TELEMETRY=1`; DeepSeek
   Harness also gets `DSH_TELEMETRY_MODE=DISABLED`. The installers set the same switches and create
   the config file 0600 in a 0700 folder (current-user ACLs on Windows).

@@ -47,6 +47,7 @@ def mcfg():
         "steak_pi_extra": ["--steak-pi-paid-route=gw/model"],
         "claude": ["--model", "claude-x", "--effort", "medium"],
         "gauss": ["--provider", "claude-code", "--model", "claude-x", "--effort", "medium"],
+        "agy": ["--model", "gemini-x"],
         "key": {"auth": "test", "env": "TEST_API_KEY"},
         "dsh": {"provider": "gw", "model": "model", "reasoningEffort": "high",
                 "route": {"baseURL": "https://x", "apiKeyEnv": "TEST_API_KEY"}},
@@ -195,7 +196,7 @@ class TestCommandConstruction(unittest.TestCase):
         self.assertEqual(argv[-1], PROMPT)
         for flag in ("--no-session-persistence", "--setting-sources", "--disable-slash-commands",
                      "--strict-mcp-config", "--permission-mode", "acceptEdits",
-                     "--allowedTools", "Bash,Read,Edit,Write,Glob,Grep", "--output-format", "json"):
+                     "--allowedTools", "Bash,Read,Edit,Write,Glob,Grep", "--output-format", "stream-json", "--verbose"):
             self.assertIn(flag, argv)
         self.assert_no_secret(argv, env)
         self.assertEqual(env, {"CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1"})  # the operator's CLAUDE.md is not stock
@@ -277,6 +278,18 @@ class TestParsing(unittest.TestCase):
         self.assertEqual((u["i"], u["cr"], u["cw"], u["o"], u["reasoning"], u["turns"], u["tools"]),
                          (11, 5, 2, 8, 3, 2, 1))
         self.assertEqual(text, "done")
+
+    def test_pi_counts_every_agent_run_of_the_process(self):
+        # The finish guard of Steak Pi makes the agent go on: a second agent_end that holds only the messages after it.
+        a = H.get_adapter("steak-pi")
+        msg = lambda out, text: {"role": "assistant", "usage": {"input": 1, "output": out}, "content": [{"type": "text", "text": text}]}
+        first, second = msg(1000, "first"), msg(5, "second")
+        ends = [{"type": "agent_end", "messages": [first]}, {"type": "agent_end", "messages": [second]}]
+        with_messages = [{"type": "message_end", "message": m} for m in (first, second)] + ends
+        for events in (ends, with_messages):
+            u, text = a.parse(0, "\n".join(map(json.dumps, events)), "", lambda s: s)
+            self.assertEqual((u["i"], u["o"], u["turns"], text), (2, 1005, 2, "second"))
+        self.assertEqual(a.partial(json.dumps(with_messages[0]) + "\ncut off")["o"], 1000)
 
     def test_pi_parse_failure(self):
         with self.assertRaises(H.RunFail):
@@ -389,7 +402,7 @@ class TestCodexArm(unittest.TestCase):
         self.assertEqual(self.a.name, "codex")
         self.assertEqual(self.a.family, "codex")
         self.assertTrue(self.a.needs_key)
-        self.assertEqual(len(C.HARNESS_NAMES), 9)
+        self.assertEqual(len(C.HARNESS_NAMES), 10)
 
     def test_command_and_lane_home(self):
         self.a.validate(self.m, self.ex)

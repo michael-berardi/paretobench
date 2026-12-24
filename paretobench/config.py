@@ -11,7 +11,7 @@ import math
 import os
 import shutil
 
-HARNESS_NAMES = ("pi", "steak-pi", "claude-code", "dsh", "steak-dsh", "steak-pi-lean", "steak-dsh-long", "codex", "gauss")
+HARNESS_NAMES = ("pi", "steak-pi", "claude-code", "dsh", "steak-dsh", "steak-pi-lean", "steak-dsh-long", "codex", "gauss", "agy")
 LEGACY_TASK_SET = "legacy-steak-dsh-bench"
 TOKEN_KEYS = ("i", "cr", "cw", "o")
 # Used when every rate for a model is 0 (flat plan): weighted tokens instead of dollars.
@@ -20,6 +20,7 @@ WEIGHTS = {"i": 1.0, "cr": 0.1, "cw": 1.25, "o": 4.0}
 # Off switches set in every process ParetoBench starts. DSH gets its own
 # DSH_TELEMETRY_MODE=DISABLED from the dsh adapter; these cover the other tools
 # a harness or a configured local model server may load.
+OWN_ENV = ("PARETOBENCH_", "PB_LOG_", "PB_PI_", "PB_DSH_", "PB_CLAUDE_", "PB_GAUSS_", "PB_AGY_", "PB_CODEX_", "PB_STEAK_")
 TELEMETRY_OFF_ENV = {"DO_NOT_TRACK": "1", "HF_HUB_DISABLE_TELEMETRY": "1"}
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +28,8 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def child_env(extra=None):
     """Environment for a child process: user env, then adapter extras, then telemetry off."""
-    env = dict(os.environ)
+    # Nothing that tells an agent where this program, its hidden checkers or its settings live.
+    env = {k: v for k, v in os.environ.items() if k not in ("PWD", "OLDPWD") and not k.startswith(OWN_ENV)}
     if extra:
         env.update(extra)
     env.update(TELEMETRY_OFF_ENV)
@@ -107,8 +109,8 @@ class PBError(Exception):
 # selected by `paretobench review`, `validate` and `selftest`, never by harness/model.
 DEFAULT_TASK_SET = "short"
 REVIEW_TASK_SET = "review-v1"
-TASK_SETS = {"short": "tasks", "long-v1": "tasks-long", REVIEW_TASK_SET: "tasks/review-v1"}
-HARNESS_TASK_SETS = ("short", "long-v1")
+TASK_SETS = {"short": "tasks", "long-v1": "tasks-long", "hard-v1": "tasks-hard", REVIEW_TASK_SET: "tasks/review-v1"}
+HARNESS_TASK_SETS = ("short", "long-v1", "hard-v1")
 # Hard per-run timeout when --timeout is not given: the short set keeps 600 s; long sets read budgets.json.
 DEFAULT_TIMEOUT = 600
 
@@ -212,6 +214,11 @@ def is_subscription(m):
     return isinstance(d, dict) and d.get("provider") == SUBSCRIPTION_PROVIDER and not d.get("route")
 
 
+def is_paid(m):
+    """True when runs of this model are charged per token: it has an API key and a price. A login or a flat plan is not."""
+    return isinstance(m, dict) and bool(m.get("key")) and not all_zero(m.get("rates") or {})
+
+
 def validate_models(models):
     """Check the models config schema. Raises PBError with a named cause."""
     _need(isinstance(models, dict) and models, "models-config-invalid",
@@ -249,6 +256,9 @@ def validate_models(models):
             elif h == "gauss":
                 _need(isinstance(m.get("gauss"), list) and all(isinstance(a, str) for a in m["gauss"]),
                       "models-config-invalid", f"{w}: harness 'gauss' needs a 'gauss' list of model args")
+            elif h == "agy":
+                _need(isinstance(m.get("agy"), list) and all(isinstance(a, str) for a in m["agy"]),
+                      "models-config-invalid", f"{w}: harness 'agy' needs an 'agy' list of model args")
             elif h == "claude-code":
                 _need(isinstance(m.get("claude"), list) and all(isinstance(a, str) for a in m["claude"]),
                       "models-config-invalid", f"{w}: harness 'claude-code' needs a 'claude' list of model args")
@@ -299,7 +309,7 @@ def task_set_hash(d=None):
     for n in sorted(os.listdir(d)):
         if (n.startswith("gen_") and n.endswith(".py") and n != "gen_fixture.py") or n == "budgets.json":
             files.append(n)
-    for sub in ("checks", "fixture"):
+    for sub in ("checks", "fixture", "parts"):
         for root, dirs, names in os.walk(os.path.join(d, sub)):
             dirs[:] = sorted(x for x in dirs if x != "__pycache__")
             for n in sorted(names):
@@ -323,6 +333,7 @@ def resolve_executables():
         "claude_bin": os.path.expanduser(os.environ.get("PB_CLAUDE_BIN") or shutil.which("claude") or ""),
         "codex_bin": os.path.expanduser(os.environ.get("PB_CODEX_BIN") or shutil.which("codex") or ""),
         "gauss_bin": os.path.expanduser(os.environ.get("PB_GAUSS_BIN") or shutil.which("gauss") or ""),
+        "agy_bin": os.path.expanduser(os.environ.get("PB_AGY_BIN") or shutil.which("agy") or ""),
         "steak_pi_package": os.path.expanduser(os.environ.get("PB_STEAK_PI_PACKAGE") or ""),
         "steak_dsh_patch": os.path.expanduser(os.environ.get("PB_STEAK_DSH_PATCH") or ""),
         "codex_bridge": os.path.expanduser(os.environ.get("PB_CODEX_BRIDGE") or ""),
