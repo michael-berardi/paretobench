@@ -78,6 +78,9 @@ The 15 tasks of `hard-v1`, two repeats each, 90 runs per model. Each task aims a
 | Gauss 2.1.31 | 26/30 | $0.0234 | 49 s | 0.72 (0.54 to 0.88) | 0.93 (0.73 to 1.07) | 26/29 |
 | Steak Pi 0.54.8 | 26/30 | $0.0287 | 91 s | 0.73 (0.40 to 1.32) | 1.55 (1.23 to 2.14) | 25/30 |
 
+One Gauss run on Haiku hit the time limit and did not report its cost. The ratios leave out that pair, so 0.72 differs from the quotient of the two
+averages.
+
 ## Archive: DeepSeek V4.1 Flash, 2026-12-21 and 2026-12-11 (superseded)
 
 Older releases on the same set: [2026-12-21](../benchmarks/2026-12-21-harness-deepseek-short) with Gauss 2.1.19,
