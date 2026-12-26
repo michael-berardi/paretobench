@@ -1,29 +1,29 @@
 # ParetoBench
 
-ParetoBench shows which coding agent, or which AI model, gets the same work done for less money and time.
+Same model. Same 60 correct runs. More than twice the cost. See what each coding agent actually costs to get the job done.
 
-[Live results](https://paretocybernetics.com/benchmarks/) · [Method](docs/METHODOLOGY.md) · [All results](docs/RESULTS.md) · [Guide](docs/guide.md) · [Changelog](CHANGELOG.md)
+**On Claude Sonnet 5.6, cost per task ran from $0.0120 to $0.0256. Hidden tests judge every run.**
 
-The price of a model does not tell you what a job will cost. In the test below, one agent cost more than twice as much as another for the same correct work.
-
-Every agent gets the same tasks and a fresh copy of the files. Hidden tests decide whether the work is correct. You can compare several agents on one model, or several models in one agent.
+[Live results](https://paretocybernetics.com/benchmarks/) · [All results](docs/RESULTS.md) · [Method](docs/METHODOLOGY.md) · [Guide](docs/guide.md) · [Releases](https://github.com/michael-berardi/paretobench/releases) · [Changelog](CHANGELOG.md)
 
 ## Latest results
 
-20 small coding tasks, three times each, on Claude Sonnet 5.6. Measured on December 23, 2026.
+Claude Sonnet 5.6, December 23, 2026. Short set: 20 coding tasks, three times each.
 
-| | Correct | Cost per task | Typical time |
-|---|---:|---:|---:|
-| Claude Code 2.1.357 | 60 of 60 | $0.0256 | 6.5 s |
-| Gauss 2.1.32 | 60 of 60 | $0.0120 | 5.3 s |
-| Steak Pi 0.54.9 | 60 of 60 | $0.0168 | 10.3 s |
+| Agent | Short set correct | Cost per task | Median time | Hard set correct |
+|---|---:|---:|---:|---:|
+| Claude Code 2.1.357 | 60 of 60 | $0.0256 | 6.5 s | 30 of 30 |
+| Gauss 2.1.32 | 60 of 60 | $0.0120 (0.47×) | 5.3 s | 29 of 30 |
+| Steak Pi 0.54.9 | 60 of 60 | $0.0168 (0.66×) | 10.3 s | 30 of 30 |
 
-- We make Gauss and Steak Pi, so check the [raw data](benchmarks) and run it yourself.
-- Every agent solved every task. This compares cost and speed, not skill on hard problems.
-- On 15 hard tasks, twice each, Claude Code solved 30 of 30, Gauss 29 of 30 and Steak Pi 30 of 30. On the smaller Claude Haiku 5.5 it was 29, 26 and 26. [Every miss](docs/RESULTS.md#hard-tasks)
-- Costs are list prices for the tokens used, not a bill. Times on one Mac are rough.
+The hard set is 15 tasks, twice each, run with Gauss 2.1.31 and Steak Pi 0.54.7. Costs are list prices for the tokens used, and times on one Mac are rough. We make Gauss and Steak Pi, so check the [raw data](benchmarks) and run it yourself. [Other models and confidence intervals](docs/RESULTS.md)
 
-[Results for other models, and how sure we are](docs/RESULTS.md)
+## Why ParetoBench
+
+- **Price per token is not price per job.** Measure what finished, correct work costs.
+- **Tests decide.** Every agent gets the same tasks and a fresh copy of the files.
+- **Failures count.** A timed-out run keeps its known usage, and missing usage is reported, never scored as free.
+- **Spend stays capped.** A model charged per token starts only with a dollar limit.
 
 ## Install
 
@@ -41,28 +41,36 @@ irm https://github.com/michael-berardi/paretobench/releases/latest/download/inst
 
 ## First use
 
-Check the setup and the sample tasks. This does not call a model or cost anything:
+Check the setup and the sample tasks. This calls no model and costs nothing:
 
 ```sh
 paretobench validate
 paretobench selftest
 ```
 
-To compare Pi and Steak Pi, install both and sign in through Pi. In `~/.pi/agent`, Pi needs both its sign-in file and a `models.json`. Put your models and prices in `~/.config/paretobench/models.json` and run `paretobench doctor` to see if they are ready. Then use the name of your model in place of MODEL. This calls the model, so it can cost money:
+To compare Pi and Steak Pi, install both and sign in through Pi. In `~/.pi/agent`, Pi needs both its sign-in file and a `models.json`. Put your models and prices in `~/.config/paretobench/models.json` and run `paretobench doctor` to see if they are ready. Then use the name of your model in place of MODEL, and set the most the run may cost. This calls the model, so it can cost money:
 
 ```sh
-paretobench harness --model MODEL --harnesses pi,steak-pi --out runs/run1
+paretobench harness --model MODEL --harnesses pi,steak-pi --max-dollars 2 --out runs/run1
 paretobench report runs/run1 --md
 ```
 
-[Compare models, use longer tasks or test a local model](docs/guide.md#first-use)
+The report shows correct runs, cost and time for each agent. [First-run guide](docs/guide.md#first-use)
 
-## What you can test
+## What you can do
 
-- **Agents:** Claude Code, Codex, DeepSeek Harness, Gauss, Pi, Steak Pi and Steak DSH.
-- **Short tasks:** 20 small Python jobs, best for comparing cost and speed.
-- **Long tasks:** eleven jobs with several steps each.
-- **Code review:** does a reviewer find the real bug, and does it invent bugs that are not there? [Review tests](docs/guide.md#review-bench)
+- **Compare agents:** Claude Code, Codex, Google's Antigravity, DeepSeek Harness, Gauss, Pi, Steak Pi and Steak DSH.
+- **Compare models** inside one agent, including a local model.
+- **Measure everyday work** with 20 short Python jobs, or longer work with eleven multi-step jobs.
+- **Probe weak spots** with 15 hard tasks covering hanging programs, huge output, git merges and more.
+- **Test code review:** does a reviewer find the real bug, and does it invent bugs? [Review tests](docs/guide.md#review-bench)
+
+## Compatibility and limitations
+
+- Runs on macOS, Linux and Windows.
+- Every agent solves the whole short set, so that set compares cost and speed only.
+- Two repeats of the hard set show where agents fail; they are too few to rank ability.
+- You bring your own agents, sign-ins and model access.
 
 ## Privacy
 
