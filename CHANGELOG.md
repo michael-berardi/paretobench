@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1 - 2026-12-27
+
+- **Archived local inference series for Jet 0.2.0 (`benchmarks/2026-12-27-jet-0.2.0/`).** Adds a repeatable local throughput panel (`panel.py`, `summarize.py`, `rows.jsonl`, `summary.json`, `summary.md`) on Apple M5 Max with pinned stock controls (`baselines.json`) for Splash 1.9.0 and llama.cpp 1.2.0, linked from `benchmarks/README.md` and `docs/RESULTS.md`.
+- **Docs.** Refreshed `README.md` to lead with verified results, and added a note in `docs/RESULTS.md` explaining why a paired ratio can differ from the quotient of averages when one run reports no usage.
+
 ## 0.10.0 - 2026-12-23
 
 - **New: a hard task set.** `--task-set hard-v1` has 15 tasks, each aimed at one part of an agent that real work depends on: hanging programs,
