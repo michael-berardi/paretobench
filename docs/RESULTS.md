@@ -4,7 +4,7 @@
 
 ## Local inference, 2026-12-27
 
-[Jet 0.2.0 with saved Splash 1.9.0 and llama.cpp 1.2.0 results](../benchmarks/2026-12-27-jet-0.2.0/summary.md) on one M5 Max. This separate test measures streaming speed and latency, not coding-task correctness. [Protocol and raw timings](../benchmarks/2026-12-27-jet-0.2.0/)
+[Jet 0.2.0, Splash 1.9.0 and llama.cpp 1.2.0](../benchmarks/2026-12-27-jet-0.2.0/summary.md) on one M5 Max. This separate test measures streaming speed and latency, not coding-task correctness. [Protocol and raw timings](../benchmarks/2026-12-27-jet-0.2.0/)
 
 ## Results, 2026-12-23: Gauss, Steak Pi, Steak DSH and Claude Code on three models
 

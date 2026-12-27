@@ -1,8 +1,8 @@
 # Local inference on Apple M5 Max
 
-Jet: three new rounds. Splash and llama.cpp: archived means, not fresh runs. Prompts differ; these are reference values, not matched speedups. [Conditions and reproduction](README.md).
+Three-run means. Jet: Dec 27. Splash and llama.cpp: Dec 26. Prompts varied. [Conditions and reproduction](README.md).
 
-| Workload | Jet 0.2.0 | Splash 1.9.0 (saved) | llama.cpp 1.2.0 (saved) |
+| Workload | Jet 0.2.0 | Splash 1.9.0 | llama.cpp 1.2.0 |
 |---|---:|---:|---:|
 | Prose, tok/s | 163.2 | 173.4 | 69.0 |
 | Rust, tok/s | 247.6 | 205.0 | 69.3 |

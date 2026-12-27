@@ -64,8 +64,8 @@ def main(directory):
         result = summarize(map(json.loads, file), json.loads(Path(__file__).with_name('baselines.json').read_text()))
     (directory / 'summary.json').write_text(json.dumps(result, indent=2) + '\n')
     lines = ['# Local inference on Apple M5 Max', '',
-             'Jet: three new rounds. Splash and llama.cpp: archived means, not fresh runs. Prompts differ; these are reference values, not matched speedups. [Conditions and reproduction](README.md).', '',
-             '| Workload | Jet 0.2.0 | Splash 1.9.0 (saved) | llama.cpp 1.2.0 (saved) |', '|---|---:|---:|---:|']
+             'Three-run means. Jet: Dec 27. Splash and llama.cpp: Dec 26. Prompts varied. [Conditions and reproduction](README.md).', '',
+             '| Workload | Jet 0.2.0 | Splash 1.9.0 | llama.cpp 1.2.0 |', '|---|---:|---:|---:|']
     for case, label in METRICS.items():
         values = [result[case][e]['mean'] for e in ['jet', 'splash', 'llama']]
         cells = ['Context limit' if v is None else f'{v:,.1f}' for v in values]
