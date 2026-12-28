@@ -10,4 +10,4 @@ task sets or versions are never mixed. Rows without a task-set hash are the lega
 
 Do not edit published rows. A changed task set starts a new series in a new folder.
 
-The [local inference panel](2026-12-27-jet-0.3.0/) is a separate series: its streaming timings use the included `summarize.py`, not the coding-agent report format.
+The [local inference panel](2026-12-27-jet-0.4.0/) is a separate series: its streaming timings use the included `summarize.py`, not the coding-agent report format.

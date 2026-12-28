@@ -1,0 +1,17 @@
+{
+  "source": "https://github.com/michael-berardi/jet/blob/888dff4dcec819740d3eadea4a0c4ce68fe3429e/docs/benchmarks.md",
+  "date": "2026-12-26",
+  "rounds": 3,
+  "hardware": "M5 Max 32 GPU cores, 36 GB, macOS 27.0.1",
+  "model": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS",
+  "context": 32768,
+  "slots": 8,
+  "temperature": 0,
+  "thinking": false,
+  "prompt_tokens": [3283, 6845],
+  "versions": {"splash": "1.9.0", "llama": "1.2.0 (13368)"},
+  "means": {
+    "splash": {"prose": 173.4, "rust": 205, "python": 210, "refactor": 579, "four": 364, "eight": 556, "prefill": 4636, "long": 4579, "ttft": 43.5, "start": 12, "size": 322},
+    "llama": {"prose": 69.0, "rust": 69.3, "python": 69.0, "refactor": 71.1, "four": 154, "eight": 207, "prefill": 1503, "long": null, "ttft": 159, "start": 14, "size": 23.3}
+  }
+}
