@@ -1,0 +1,269 @@
+{
+  "task_set": "physics-3d-v1",
+  "pb_version": "0.10.1",
+  "date": "2027-01-01",
+  "hardware": {
+    "chip": "Apple M5 Max",
+    "cores": "18 (6 Super + 12 Performance)",
+    "memory_gb": 36,
+    "os": "macOS 27.0.1 (Apple Silicon, macos-arm64)",
+    "compiler": "AppleClang 21.0.0 (-O3 -DNDEBUG -ffp-contract=off)",
+    "clack_compiler": "Stock Clack (--release, -O3 -fno-math-errno, default -ffp-contract=off)"
+  },
+  "simulation": {
+    "hz": 60,
+    "substeps": 4,
+    "repeats": 3,
+    "metric": "min_ms",
+    "protocol": "interleaved back-to-back per scene"
+  },
+  "engines": {
+    "clack3d": {
+      "version": "0.2.0",
+      "license": "MIT",
+      "memory_safety": "forbid(unsafe_code)",
+      "simd": "4-wide F4 NEON",
+      "cross_thread_determinism": "7/7 scenes 1T == 6T == 12T bit-exact"
+    },
+    "box3d": {
+      "version": "erincatto/box3d Release (stock)",
+      "simd": "4-wide NEON SIMD",
+      "multithreaded_determinism": "supported via DeterminismTest"
+    },
+    "rapier": {
+      "version": "0.21 (stock WASM+JS bundle size reference)"
+    }
+  },
+  "summary": {
+    "geomean_speedup_vs_box3d": {
+      "1T": 1.22,
+      "6T": 1.06,
+      "12T": 1.01
+    },
+    "wins_vs_box3d": {
+      "1T": 5,
+      "6T": 4,
+      "12T": 3,
+      "total_scenes": 7
+    },
+    "speedup_vs_v0_1_1_12T": {
+      "convex_pile": 3.77,
+      "buoyancy": 3.07,
+      "large_pyramid": 2.04,
+      "many_pyramids": 2.03,
+      "mesh_drop": 1.98,
+      "joint_grid": 1.98,
+      "sleep": 1.62
+    }
+  },
+  "scenes": {
+    "joint_grid": {
+      "bodies": 10000,
+      "steps": 100,
+      "joints": 19800,
+      "clack3d": {
+        "contacts": 0,
+        "1T_ms": 191.87,
+        "6T_ms": 76.03,
+        "12T_ms": 74.28,
+        "state_hash": "0xf2af6e3e14ab21c5",
+        "bit_exact": true
+      },
+      "box3d": {
+        "1T_ms": 460.75,
+        "6T_ms": 123.29,
+        "12T_ms": 95.63
+      },
+      "box3d_over_clack3d": {
+        "1T": 2.4014,
+        "6T": 1.6216,
+        "12T": 1.2874
+      }
+    },
+    "sleep": {
+      "bodies": 2101,
+      "steps": 300,
+      "joints": 0,
+      "sleep_threshold": 1.0,
+      "clack3d": {
+        "contacts": 5900,
+        "1T_ms": 277.62,
+        "6T_ms": 145.85,
+        "12T_ms": 128.85,
+        "state_hash": "0x5b4fd5c57d0b27fc",
+        "bit_exact": true
+      },
+      "box3d": {
+        "1T_ms": 346.99,
+        "6T_ms": 173.48,
+        "12T_ms": 170.27
+      },
+      "box3d_over_clack3d": {
+        "1T": 1.2499,
+        "6T": 1.1894,
+        "12T": 1.3215
+      }
+    },
+    "buoyancy": {
+      "bodies": 4001,
+      "steps": 600,
+      "joints": 0,
+      "config": "sloshing 5-shape tank, sleep OFF",
+      "clack3d": {
+        "1T_ms": 811.41,
+        "6T_ms": 407.74,
+        "12T_ms": 365.55,
+        "state_hash": "0xbe7456b02346a787",
+        "bit_exact": true
+      },
+      "box3d": {
+        "1T_ms": 918.35,
+        "6T_ms": 475.78,
+        "12T_ms": 501.38
+      },
+      "box3d_over_clack3d": {
+        "1T": 1.1318,
+        "6T": 1.1669,
+        "12T": 1.3716
+      }
+    },
+    "mesh_drop": {
+      "bodies": 10001,
+      "steps": 170,
+      "joints": 0,
+      "tunneling_bodies": 0,
+      "clack3d": {
+        "1T_ms": 644.53,
+        "6T_ms": 222.19,
+        "12T_ms": 184.62,
+        "state_hash": "0xef876a65e0c1e85d",
+        "bit_exact": true
+      },
+      "box3d": {
+        "1T_ms": 853.42,
+        "6T_ms": 233.25,
+        "12T_ms": 170.29
+      },
+      "box3d_over_clack3d": {
+        "1T": 1.3241,
+        "6T": 1.0498,
+        "12T": 0.9224
+      }
+    },
+    "many_pyramids": {
+      "bodies": 10781,
+      "steps": 100,
+      "joints": 0,
+      "clack3d": {
+        "contacts": 28420,
+        "1T_ms": 645.55,
+        "6T_ms": 222.50,
+        "12T_ms": 164.79,
+        "state_hash": "0xdb402a4273cfed9f",
+        "bit_exact": true
+      },
+      "box3d": {
+        "1T_ms": 761.68,
+        "6T_ms": 185.92,
+        "12T_ms": 133.65
+      },
+      "box3d_over_clack3d": {
+        "1T": 1.1799,
+        "6T": 0.8356,
+        "12T": 0.8110
+      }
+    },
+    "large_pyramid": {
+      "bodies": 5051,
+      "steps": 200,
+      "joints": 0,
+      "clack3d": {
+        "contacts": 15288,
+        "1T_ms": 798.18,
+        "6T_ms": 330.79,
+        "12T_ms": 319.51,
+        "state_hash": "0xb1f3f0dcb83df743",
+        "bit_exact": true
+      },
+      "box3d": {
+        "1T_ms": 720.70,
+        "6T_ms": 241.25,
+        "12T_ms": 213.23
+      },
+      "box3d_over_clack3d": {
+        "1T": 0.9029,
+        "6T": 0.7293,
+        "12T": 0.6674
+      }
+    },
+    "convex_pile": {
+      "bodies": 5121,
+      "steps": 500,
+      "joints": 0,
+      "config": "32-pt hulls",
+      "clack3d": {
+        "1T_ms": 3277.84,
+        "6T_ms": 824.65,
+        "12T_ms": 742.84,
+        "state_hash": "0xb68cb5e52603ade9",
+        "bit_exact": true
+      },
+      "box3d": {
+        "1T_ms": 2916.23,
+        "6T_ms": 790.29,
+        "12T_ms": 730.79
+      },
+      "box3d_over_clack3d": {
+        "1T": 0.8897,
+        "6T": 0.9583,
+        "12T": 0.9838
+      }
+    }
+  },
+  "physical_validation": {
+    "make_test": "27/27 pass",
+    "make_verify": {
+      "exit_code": 0,
+      "proved": 389,
+      "unsafe": 0
+    },
+    "stack_10": {
+      "top_y": 9.4832,
+      "expected_top_y": 9.5,
+      "compression_mm_per_box": 1.68,
+      "slept": true,
+      "pass": true
+    },
+    "mesh_drop_int": {
+      "min_y": -0.4416,
+      "below_terrain": 0,
+      "pass": true
+    },
+    "castles_of_sand_unit_tests": "293/293 pass (1 ignored)"
+  },
+  "artifacts": {
+    "native_cli_bytes": 851200,
+    "native_cli_kb": 831,
+    "shared_lib_bytes": 1010640,
+    "shared_lib_kb": 987,
+    "static_lib_bytes": 2907416,
+    "static_lib_mb": 2.77,
+    "macos_arm64_tar_gz_bytes": 2021934,
+    "macos_arm64_tar_gz_mb": 1.93
+  },
+  "wasm_bundle": {
+    "clack3d_wasm_bytes": 513557,
+    "clack3d_wasm_kb": 502,
+    "clack3d_js_bytes": 14338,
+    "clack3d_js_kb": 14,
+    "clack3d_total_bytes": 527895,
+    "clack3d_total_kb": 516,
+    "clack3d_gzip_tar_gz_bytes": 194247,
+    "clack3d_gzip_tar_gz_kb": 190,
+    "rapier_0_21_mb": 3.52,
+    "size_reduction_factor": 6.8,
+    "c_abi_functions": 30,
+    "c_abi_shapes": ["box", "sphere", "capsule"],
+    "c_abi_joints": ["spherical", "revolute", "distance"]
+  }
+}
