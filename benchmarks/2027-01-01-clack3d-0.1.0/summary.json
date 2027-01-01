@@ -1,0 +1,215 @@
+{
+  "task_set": "physics-3d-v1",
+  "pb_version": "0.10.1",
+  "date": "2027-01-01",
+  "hardware": {
+    "chip": "Apple M5 Max",
+    "cores": "18 (6P + 12E)",
+    "memory_gb": 36,
+    "os": "macOS 27.0.1 (Apple Silicon, macos-arm64)",
+    "compiler": "AppleClang 21.0.0"
+  },
+  "simulation": {
+    "hz": 60,
+    "substeps": 4,
+    "repeats": 2,
+    "metric": "min_ms"
+  },
+  "engines": {
+    "clack3d": {
+      "version": "0.1.0",
+      "memory_safety": "forbid(unsafe_code)",
+      "simd": "4-wide F4 NEON",
+      "cross_thread_determinism": "1T == 6T == 12T bit-exact"
+    },
+    "box3d": {
+      "version": "erincatto/box3d Release (stock)",
+      "simd": "NEON width=4"
+    },
+    "rapier": {
+      "version": "0.21 (stock WASM+JS bundle size reference)"
+    }
+  },
+  "scenes": {
+    "large_pyramid": {
+      "bodies": 5051,
+      "steps": 200,
+      "joints": 0,
+      "clack3d": {
+        "contacts": 14881,
+        "1T_ms": 1180.36,
+        "6T_ms": 581.14,
+        "12T_ms": 643.68,
+        "state_hash": "0x2065ba08fe724bf9",
+        "bit_exact": true
+      },
+      "box3d": {
+        "contacts": 14950,
+        "1T_ms": 664.20,
+        "6T_ms": 162.70,
+        "12T_ms": 170.64
+      },
+      "box3d_over_clack3d": {
+        "1T": 0.5627,
+        "6T": 0.2800,
+        "12T": 0.2651
+      }
+    },
+    "many_pyramids": {
+      "bodies": 10781,
+      "steps": 100,
+      "joints": 0,
+      "clack3d": {
+        "contacts": 28420,
+        "1T_ms": 974.54,
+        "6T_ms": 376.29,
+        "12T_ms": 335.81,
+        "state_hash": "0x8950e1094be5a8da",
+        "bit_exact": true
+      },
+      "box3d": {
+        "contacts": 28420,
+        "1T_ms": 686.50,
+        "6T_ms": 145.90,
+        "12T_ms": 130.31
+      },
+      "box3d_over_clack3d": {
+        "1T": 0.7044,
+        "6T": 0.3877,
+        "12T": 0.3880
+      }
+    },
+    "joint_grid": {
+      "bodies": 10000,
+      "steps": 100,
+      "joints": 19800,
+      "clack3d": {
+        "contacts": 0,
+        "1T_ms": 273.48,
+        "6T_ms": 132.91,
+        "12T_ms": 140.91,
+        "state_hash": "0x9a7a08d7d79f0325",
+        "bit_exact": true
+      },
+      "box3d": {
+        "contacts": 0,
+        "1T_ms": 460.00,
+        "6T_ms": 131.70,
+        "12T_ms": 87.80
+      },
+      "box3d_over_clack3d": {
+        "1T": 1.6820,
+        "6T": 0.9909,
+        "12T": 0.6231
+      }
+    },
+    "sleep": {
+      "bodies": 2101,
+      "steps": 300,
+      "joints": 0,
+      "clack3d": {
+        "contacts": 5370,
+        "1T_ms": 506.49,
+        "6T_ms": 209.39,
+        "12T_ms": 200.69,
+        "state_hash": "0x9e053a36fcc12fb1",
+        "bit_exact": true
+      },
+      "box3d": {
+        "contacts": 5890,
+        "1T_ms": 340.60,
+        "6T_ms": 156.40,
+        "12T_ms": 155.98
+      },
+      "box3d_over_clack3d": {
+        "1T": 0.6725,
+        "6T": 0.7469,
+        "12T": 0.7772
+      }
+    },
+    "mesh_drop": {
+      "bodies": 10001,
+      "steps": 170,
+      "joints": 0,
+      "clack3d": {
+        "contacts": 2292,
+        "1T_ms": 834.17,
+        "6T_ms": 300.31,
+        "12T_ms": 279.43,
+        "state_hash": "0x0302d681b62e41a8",
+        "bit_exact": true
+      },
+      "box3d": {
+        "contacts": 10000,
+        "1T_ms": 841.10,
+        "6T_ms": 220.50,
+        "12T_ms": 176.16
+      },
+      "box3d_over_clack3d": {
+        "1T": 1.0083,
+        "6T": 0.7342,
+        "12T": 0.6304
+      }
+    },
+    "buoyancy": {
+      "bodies": 4001,
+      "steps": 600,
+      "joints": 0,
+      "clack3d": {
+        "contacts": 1605,
+        "1T_ms": 1214.22,
+        "6T_ms": 584.05,
+        "12T_ms": 596.33,
+        "state_hash": "0x9240a11ad7074b48",
+        "bit_exact": true
+      },
+      "box3d": {
+        "contacts": 5988,
+        "1T_ms": 921.30,
+        "6T_ms": 507.80,
+        "12T_ms": 478.48
+      },
+      "box3d_over_clack3d": {
+        "1T": 0.7588,
+        "6T": 0.8694,
+        "12T": 0.8024
+      }
+    },
+    "convex_pile": {
+      "bodies": 5121,
+      "steps": 500,
+      "joints": 0,
+      "clack3d": {
+        "contacts": 5643,
+        "1T_ms": 3339.64,
+        "6T_ms": 2239.02,
+        "12T_ms": 2116.03,
+        "state_hash": "0xa0676df78005614f",
+        "bit_exact": true
+      },
+      "box3d": {
+        "contacts": 51063,
+        "1T_ms": 2869.90,
+        "6T_ms": 801.00,
+        "12T_ms": 670.07
+      },
+      "box3d_over_clack3d": {
+        "1T": 0.8593,
+        "6T": 0.3577,
+        "12T": 0.3167
+      }
+    }
+  },
+  "physical_validation": {
+    "scene": "stack_10",
+    "top_y": 9.4832,
+    "compression_mm_per_box": 1.68,
+    "slept": true
+  },
+  "wasm_bundle": {
+    "clack3d_kib": 347,
+    "clack3d_bytes": 355265,
+    "rapier_0_21_mb": 3.52,
+    "size_reduction_factor": 10.1
+  }
+}
